@@ -3,7 +3,9 @@ use shelf::parsing::{Entry, Event, parse};
 
 #[test]
 fn parses_an_added_book() {
-    let entries = parse(include_str!("fixtures/single_add.shelf")).unwrap();
+    let text = include_str!("fixtures/parsing/single_add.shelf");
+
+    let entries = parse(text).unwrap();
 
     assert_eq!(
         entries,
@@ -21,7 +23,9 @@ fn parses_an_added_book() {
 
 #[test]
 fn parses_events_descriptions_and_comments_in_file_order() {
-    let entries = parse(include_str!("fixtures/events.shelf")).unwrap();
+    let text = include_str!("fixtures/parsing/events.shelf");
+
+    let entries = parse(text).unwrap();
 
     assert_eq!(
         entries,
@@ -69,7 +73,9 @@ fn parses_events_descriptions_and_comments_in_file_order() {
 
 #[test]
 fn omitted_category_defaults_to_unknown_and_quoted_text_supports_escapes() {
-    let entries = parse(include_str!("fixtures/escapes.shelf")).unwrap();
+    let text = include_str!("fixtures/parsing/escapes.shelf");
+
+    let entries = parse(text).unwrap();
 
     assert_eq!(
         entries,
@@ -93,6 +99,7 @@ fn parses_keywords_regardless_of_ascii_case() {
 2026-01-04 rEmOvE "Another book"
 2026-01-05 dNf "Third book"
 "#;
+
     let entries = parse(text).unwrap();
 
     assert_eq!(entries.len(), 5);
@@ -112,7 +119,9 @@ fn parses_keywords_regardless_of_ascii_case() {
 
 #[test]
 fn preserves_blank_lines_within_a_description() {
-    let entries = parse(include_str!("fixtures/description_spacing.shelf")).unwrap();
+    let text = include_str!("fixtures/parsing/description_spacing.shelf");
+
+    let entries = parse(text).unwrap();
 
     assert_eq!(
         entries[0].description.as_deref(),
@@ -122,31 +131,40 @@ fn preserves_blank_lines_within_a_description() {
 
 #[test]
 fn empty_files_and_comments_produce_no_entries() {
-    assert_eq!(parse("").unwrap(), Vec::<Entry>::new());
-    assert_eq!(parse("# A comment\n\n# Another comment\n").unwrap(), vec![]);
-    assert_eq!(
-        parse(include_str!("fixtures/blank_lines.shelf")).unwrap(),
-        vec![]
-    );
+    let inputs = [
+        "",
+        "# A comment\n\n# Another comment\n",
+        include_str!("fixtures/parsing/blank_lines.shelf"),
+    ];
+
+    let results = inputs.map(|input| parse(input).unwrap());
+
+    for entries in results {
+        assert!(entries.is_empty());
+    }
 }
 
 #[test]
 fn accepts_dates_without_zero_padded_months_or_days() {
-    let entries = parse("2026-9-3 Read \"Good Omens\"\n").unwrap();
+    let text = "2026-9-3 Read \"Good Omens\"\n";
+
+    let entries = parse(text).unwrap();
 
     assert_eq!(entries[0].date, date(2026, 9, 3));
 }
 
 #[test]
 fn reports_the_first_error_with_its_source_line() {
-    let error = parse(include_str!("fixtures/invalid_second_entry.shelf")).unwrap_err();
+    let text = include_str!("fixtures/parsing/invalid_second_entry.shelf");
+
+    let error = parse(text).unwrap_err();
 
     assert_eq!(error.line, 3);
     assert!(!error.message.is_empty());
 }
 
 #[test]
-fn rejects_invalid_syntax_without_validating_shelf_state() {
+fn rejects_invalid_syntax() {
     let cases = [
         "2026-02-30 Start \"Book\"",
         "not-a-date Read \"Book\"",
@@ -162,24 +180,37 @@ fn rejects_invalid_syntax_without_validating_shelf_state() {
         "2026-01-01 Unknown \"Book\"",
         "  Description without an entry",
     ];
-    for input in cases {
-        let error = parse(input).expect_err(input);
+    let errors = cases.map(|input| parse(input).expect_err(input));
+
+    for (input, error) in cases.into_iter().zip(errors) {
         assert_eq!(error.line, 1, "{input}");
     }
+}
 
-    assert_eq!(parse("2026-01-01 Start \"Not added\"\n").unwrap().len(), 1);
+#[test]
+fn parsing_does_not_validate_shelf_state() {
+    let text = "2026-01-01 Start \"Not added\"\n";
+
+    let entries = parse(text).unwrap();
+
+    assert_eq!(entries.len(), 1);
 }
 
 #[test]
 fn every_event_rejects_unconsumed_text() {
-    for event in ["Start", "Read", "Remove", "DNF"] {
-        let input = format!("2026-01-01 {event} \"Book\" trailing");
-        let error = parse(&input).unwrap_err();
+    let inputs = [
+        "2026-01-01 Start \"Book\" trailing",
+        "2026-01-01 Read \"Book\" trailing",
+        "2026-01-01 Remove \"Book\" trailing",
+        "2026-01-01 DNF \"Book\" trailing",
+        "2026-01-01 Add \"Book\" by \"Author\" to Fiction extra",
+    ];
+
+    let errors = inputs.map(|input| parse(input).unwrap_err());
+
+    for (input, error) in inputs.into_iter().zip(errors) {
         assert_eq!(error.line, 1, "{input}");
     }
-
-    let error = parse("2026-01-01 Add \"Book\" by \"Author\" to Fiction extra").unwrap_err();
-    assert_eq!(error.line, 1);
 }
 
 fn date(year: i32, month: u32, day: u32) -> NaiveDate {
