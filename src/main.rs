@@ -1,3 +1,16 @@
+mod cli;
+
+use clap::Parser;
+use cli::{Cli, Command, commands};
+
 fn main() {
-    println!("Hello, world!");
+    let cli = Cli::parse();
+    let result = match cli.command {
+        Command::Check => commands::check(cli.file),
+    };
+
+    if let Err(error) = result {
+        eprintln!("{error}");
+        std::process::exit(1);
+    }
 }
