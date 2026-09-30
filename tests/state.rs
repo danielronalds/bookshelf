@@ -1,6 +1,8 @@
 #[path = "fixtures/state.rs"]
 mod fixtures;
 
+use std::collections::HashSet;
+
 use chrono::NaiveDate;
 use shelf::state::{Book, Bookshelf, StateError, Status, build_bookshelf};
 
@@ -10,7 +12,13 @@ fn an_empty_ledger_produces_an_empty_bookshelf() {
 
     let bookshelf = build_bookshelf(&entries).unwrap();
 
-    assert_eq!(bookshelf, Bookshelf { books: vec![] });
+    assert_eq!(
+        bookshelf,
+        Bookshelf {
+            books: vec![],
+            authors: HashSet::new()
+        }
+    );
 }
 
 #[test]
@@ -160,6 +168,19 @@ fn remove_deletes_an_unread_book_and_a_later_add_starts_fresh() {
     assert_eq!(bookshelf.books[0].description.as_deref(), Some("New note"));
     assert_eq!(bookshelf.books[0].status, Status::Unread { date: date(3) });
     assert!(bookshelf.books[0].status_history.is_empty());
+    assert_eq!(bookshelf.authors, HashSet::from(["Author".into()]));
+}
+
+#[test]
+fn authors_are_deduplicated_across_remaining_books() {
+    let entries = fixtures::shared_and_removed_authors();
+
+    let bookshelf = build_bookshelf(&entries).unwrap();
+
+    assert_eq!(
+        bookshelf.authors,
+        HashSet::from(["Shared".into(), "Remaining".into()])
+    );
 }
 
 #[test]

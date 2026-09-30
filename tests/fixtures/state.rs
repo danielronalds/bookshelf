@@ -145,6 +145,36 @@ pub fn readd() -> Vec<Entry> {
     ]
 }
 
+pub fn shared_and_removed_authors() -> Vec<Entry> {
+    vec![
+        entry(
+            1,
+            Event::Add {
+                title: "Removed".into(),
+                authors: vec!["Shared".into(), "Removed only".into()],
+                category: "Fiction".into(),
+            },
+            None,
+        ),
+        entry(
+            2,
+            Event::Add {
+                title: "Remaining".into(),
+                authors: vec!["Shared".into(), "Remaining".into()],
+                category: "Fiction".into(),
+            },
+            None,
+        ),
+        entry(
+            3,
+            Event::Remove {
+                title: "Removed".into(),
+            },
+            None,
+        ),
+    ]
+}
+
 pub fn duplicate_add() -> Vec<Entry> {
     vec![add(1, "Existing", None), add(2, "EXISTING", None)]
 }

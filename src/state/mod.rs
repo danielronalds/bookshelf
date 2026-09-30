@@ -4,7 +4,7 @@ mod types;
 
 pub use types::{Book, Bookshelf, StateError, Status};
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use crate::parsing::{Entry, Event};
 
@@ -146,7 +146,14 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
 
     let mut books: Vec<_> = books_by_title.into_iter().collect();
     books.sort_unstable_by(|(left, _), (right, _)| left.cmp(right));
+
+    let authors: HashSet<String> = books
+        .iter()
+        .flat_map(|(_, book)| book.authors.iter().cloned())
+        .collect();
+
     Ok(Bookshelf {
         books: books.into_iter().map(|(_, book)| book).collect(),
+        authors,
     })
 }

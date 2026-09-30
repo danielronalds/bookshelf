@@ -1,10 +1,11 @@
 use chrono::NaiveDate;
-use std::fmt;
+use std::{collections::HashSet, fmt};
 
 /// The current books, sorted by title when built from a ledger.
 #[derive(Debug, PartialEq, Eq)]
 pub struct Bookshelf {
     pub books: Vec<Book>,
+    pub authors: HashSet<String>,
 }
 
 /// A book's details from its Add event and its current and previous statuses.
