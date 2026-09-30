@@ -1,3 +1,11 @@
+# Summary
+
+Shelf is a Rust CLI for keeping and querying an append-only, plain-text ledger of books to read and books read. Dated events record changes to each book's reading status, forming a history from which the current bookshelf can be derived.
+
+# Project vision
+
+See [VISION.md](VISION.md) for the project's motivation, intended ledger format, queries and technical direction.
+
 # Shelf conventions
 
 - Keep `parsing` responsible for text syntax and `state` responsible for applying entries in file order and validating transitions. Put each module's public data types in `types.rs`.
