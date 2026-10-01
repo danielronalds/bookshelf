@@ -1,2 +1,6 @@
 [tools]
 rust = "1.98.1"
+
+[tasks.docs]
+description = "Serve the rust docs for the project"
+run = "cargo doc && xdg-open http://docs.localhost:8000/shelf && python3 -m http.server --directory target/doc/"

@@ -1,6 +1,7 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
 use shelf::{parsing, state};
+use tabled::{Table, settings::Style};
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     let _ = build_bookshelf(file)?;
@@ -14,6 +15,17 @@ pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     for author in bookshelf.authors {
         println!("{author}");
     }
+
+    Ok(())
+}
+
+pub fn list(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
+    let bookshelf = build_bookshelf(file)?;
+
+    let mut table = Table::new(bookshelf.books);
+    table.with(Style::modern());
+
+    println!("{table}");
 
     Ok(())
 }

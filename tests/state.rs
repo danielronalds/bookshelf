@@ -5,6 +5,40 @@ use std::collections::HashSet;
 
 use chrono::NaiveDate;
 use shelf::state::{Book, Bookshelf, StateError, Status, build_bookshelf};
+use tabled::Tabled;
+
+#[test]
+fn book_table_fields_join_authors_and_omit_status_history() {
+    let book = Book {
+        title: "Good Omens".into(),
+        authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
+        category: "Fiction".into(),
+        description: None,
+        status: Status::Read {
+            date: date(2),
+            description: None,
+        },
+        status_history: vec![Status::Unread { date: date(1) }],
+    };
+
+    let headers = Book::headers();
+    let fields = book.fields();
+
+    assert_eq!(
+        headers,
+        ["title", "authors", "category", "description", "status"]
+    );
+    assert_eq!(
+        fields,
+        [
+            "Good Omens",
+            "Terry Pratchett, Neil Gaiman",
+            "Fiction",
+            "",
+            "Read"
+        ]
+    );
+}
 
 #[test]
 fn an_empty_ledger_produces_an_empty_bookshelf() {

@@ -18,4 +18,6 @@ pub enum Command {
     Check,
     /// List all authors of books in the bookshelf
     Authors,
+    /// Display all books currently on the shelf.
+    List,
 }
