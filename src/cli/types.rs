@@ -16,4 +16,6 @@ pub struct Cli {
 pub enum Command {
     /// Validate the ledger's syntax and book history.
     Check,
+    /// List all authors of books in the bookshelf
+    Authors,
 }
