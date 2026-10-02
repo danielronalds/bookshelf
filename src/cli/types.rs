@@ -19,6 +19,8 @@ pub enum Command {
     Check,
     /// List all authors of books in the bookshelf
     Authors,
+    /// List all categories in the bookshelf
+    Categories,
     /// Display all books currently on the shelf.
     List {
         /// Filter by one or more comma-separated current statuses.

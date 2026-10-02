@@ -25,6 +25,19 @@ pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+pub fn categories(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
+    let bookshelf = build_bookshelf(file)?;
+
+    let mut categories: Vec<&String> = bookshelf.categories.iter().collect();
+    categories.sort();
+
+    for category in categories {
+        println!("{category}");
+    }
+
+    Ok(())
+}
+
 pub fn list(
     file: Option<PathBuf>,
     statuses: &[StatusFilter],

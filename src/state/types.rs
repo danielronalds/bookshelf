@@ -7,6 +7,7 @@ use tabled::Tabled;
 pub struct Bookshelf {
     pub books: Vec<Book>,
     pub authors: HashSet<String>,
+    pub categories: HashSet<String>,
     pub last_updated: NaiveDate,
 }
 

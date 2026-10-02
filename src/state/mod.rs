@@ -152,6 +152,11 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
         .flat_map(|(_, book)| book.authors.iter().cloned())
         .collect();
 
+    let categories: HashSet<String> = books
+        .iter()
+        .map(|(_, book)| book.category.clone())
+        .collect();
+
     let last_updated = entries
         .iter()
         .map(|entry| entry.date)
@@ -166,5 +171,6 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
         books: books.into_iter().map(|(_, book)| book).collect(),
         authors,
         last_updated,
+        categories,
     })
 }
