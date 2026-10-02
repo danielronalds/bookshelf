@@ -1,10 +1,45 @@
+//! Filter books by current reading status, category and author.
+//!
+//! Combine filters to narrow a bookshelf without changing its book order.
+
 mod types;
 
 pub use types::StatusFilter;
 
 use crate::state::Book;
 
-/// TODO: Fill this out
+/// Returns books matching all supplied filters, preserving their input order.
+///
+/// An empty status or author list matches any status or author, and `None`
+/// matches any category. Statuses match exactly; category and author filters
+/// match case-insensitive substrings. A book matches the author filter when
+/// any of its authors matches any supplied name.
+///
+/// # Examples
+///
+/// ```
+/// use shelf::filter::{filter_books, StatusFilter};
+/// use shelf::parsing::parse;
+/// use shelf::state::build_bookshelf;
+///
+/// let entries = parse(r#"
+/// 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
+///
+/// 2026-09-24 Read "Good Omens"
+///
+/// 2026-09-25 Add "Other Book" by "Another Author" to Fiction:Fantasy
+/// "#).unwrap();
+/// let bookshelf = build_bookshelf(&entries).unwrap();
+///
+/// let books = filter_books(
+///     &bookshelf.books,
+///     &[StatusFilter::Read],
+///     Some("fantasy".into()),
+///     vec!["gaiman".into()],
+/// );
+///
+/// assert_eq!(books.len(), 1);
+/// ```
 pub fn filter_books<'a>(
     books: &'a [Book],
     statuses: &[StatusFilter],
