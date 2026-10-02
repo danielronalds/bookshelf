@@ -18,7 +18,10 @@ pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
 pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     let bookshelf = build_bookshelf(file)?;
 
-    for author in bookshelf.authors {
+    let mut authors: Vec<&String> = bookshelf.authors.iter().collect();
+    authors.sort();
+
+    for author in authors {
         println!("{author}");
     }
 
