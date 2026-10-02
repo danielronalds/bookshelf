@@ -31,6 +31,29 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     assert!(!stdout.contains("Beginning"));
     assert!(!stdout.contains("Finished"));
     assert!(!stdout.contains("Started"));
+    assert!(stdout.contains("Bookshelf 2026-09-26"));
+    assert!(stdout.contains("2 of 2 books listed"));
+}
+
+#[test]
+fn list_wraps_long_titles_and_notes() {
+    let output = shelf(
+        &["--file", "tests/fixtures/cli/wrapping.shelf", "list"],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    let first_row = stdout
+        .lines()
+        .find(|line| line.contains("A Very Long"))
+        .unwrap();
+    let continuation = stdout
+        .lines()
+        .find(|line| line.contains("Needs Wrapping"))
+        .unwrap();
+    assert!(first_row.contains("A long note that should wrap"));
+    assert!(continuation.contains("widening the table"));
 }
 
 #[test]
@@ -49,6 +72,7 @@ fn list_filters_by_current_status() {
     let stdout = String::from_utf8(output.stdout).unwrap();
     assert!(stdout.contains("Zebra"));
     assert!(!stdout.contains("Apple"));
+    assert!(stdout.contains("1 of 2 books listed"));
 }
 
 #[test]
@@ -101,6 +125,41 @@ fn list_rejects_invalid_status() {
 
     assert!(!output.status.success());
     assert!(String::from_utf8_lossy(&output.stderr).contains("finished"));
+}
+
+#[test]
+fn list_filters_by_category_case_insensitively() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.shelf",
+            "list",
+            "--category=fantasy",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("Zebra"));
+    assert!(!stdout.contains("Apple"));
+    assert!(stdout.contains("1 of 2 books listed"));
+}
+
+#[test]
+fn list_filters_by_authors_case_insensitively_and_accepts_multiple_authors() {
+    let file = "tests/fixtures/cli/list.shelf";
+    let single = shelf(&["--file", file, "list", "--authors=neil"], None);
+    let multiple = shelf(&["--file", file, "list", "--authors=neil,another"], None);
+
+    assert!(single.status.success());
+    let single_stdout = String::from_utf8(single.stdout).unwrap();
+    assert!(single_stdout.contains("Zebra"));
+    assert!(!single_stdout.contains("Apple"));
+    assert!(multiple.status.success());
+    let multiple_stdout = String::from_utf8(multiple.stdout).unwrap();
+    assert!(multiple_stdout.contains("Zebra"));
+    assert!(multiple_stdout.contains("Apple"));
 }
 
 #[test]
