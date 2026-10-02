@@ -24,5 +24,8 @@ pub enum Command {
         /// Filter by one or more comma-separated current statuses.
         #[arg(short, long, value_delimiter = ',')]
         status: Vec<StatusFilter>,
+        /// Filter by categories
+        #[arg(short, long)]
+        category: Option<String>,
     },
 }

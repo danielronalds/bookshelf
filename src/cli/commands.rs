@@ -25,10 +25,14 @@ pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn list(file: Option<PathBuf>, statuses: &[StatusFilter]) -> Result<(), Box<dyn Error>> {
+pub fn list(
+    file: Option<PathBuf>,
+    statuses: &[StatusFilter],
+    category: Option<String>,
+) -> Result<(), Box<dyn Error>> {
     let bookshelf = build_bookshelf(file)?;
 
-    let filtered_bookself = filter_books(&bookshelf.books, statuses);
+    let filtered_bookself = filter_books(&bookshelf.books, statuses, category);
 
     let mut table = Table::new(filtered_bookself);
     table
