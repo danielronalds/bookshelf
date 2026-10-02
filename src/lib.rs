@@ -21,7 +21,7 @@
 //! assert_eq!(bookshelf.books[0].title, "Good Omens");
 //! assert_eq!(bookshelf.books[0].status, Status::Read {
 //!     date: chrono::NaiveDate::from_ymd_opt(2026, 9, 24).unwrap(),
-//!     description: None,
+//!     notes: None,
 //! });
 //! ```
 

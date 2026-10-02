@@ -16,7 +16,7 @@ fn list_displays_current_books_sorted_by_title_without_history() {
 
     assert!(header.contains("Authors"));
     assert!(header.contains("Category"));
-    assert!(header.contains("Description"));
+    assert!(header.contains("Notes"));
     assert!(header.contains("Status"));
     assert!(!stdout.contains("status_history"));
     assert!(stdout.find("Apple").unwrap() < stdout.find("Zebra").unwrap());

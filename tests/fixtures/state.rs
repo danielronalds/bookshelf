@@ -285,7 +285,7 @@ pub fn remove_read() -> Vec<Entry> {
     ]
 }
 
-fn add(day: u32, title: &str, description: Option<&str>) -> Entry {
+fn add(day: u32, title: &str, notes: Option<&str>) -> Entry {
     entry(
         day,
         Event::Add {
@@ -293,14 +293,14 @@ fn add(day: u32, title: &str, description: Option<&str>) -> Entry {
             authors: vec!["Author".into()],
             category: "Fiction:Fantasy".into(),
         },
-        description,
+        notes,
     )
 }
 
-fn entry(day: u32, event: Event, description: Option<&str>) -> Entry {
+fn entry(day: u32, event: Event, notes: Option<&str>) -> Entry {
     Entry {
         date: NaiveDate::from_ymd_opt(2026, 1, day).unwrap(),
-        description: description.map(str::to_owned),
+        notes: notes.map(str::to_owned),
         event,
     }
 }

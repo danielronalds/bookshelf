@@ -4,7 +4,7 @@ use std::fmt;
 #[derive(Debug, PartialEq, Eq)]
 pub struct Entry {
     pub date: NaiveDate,
-    pub description: Option<String>,
+    pub notes: Option<String>,
     pub event: Event,
 }
 

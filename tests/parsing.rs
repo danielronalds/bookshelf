@@ -11,7 +11,7 @@ fn parses_an_added_book() {
         entries,
         vec![Entry {
             date: date(2026, 9, 23),
-            description: None,
+            notes: None,
             event: Event::Add {
                 title: "Dungeon Crawler Carl: The Butcher's Masquerade".into(),
                 authors: vec!["Matt Dinniman".into()],
@@ -22,7 +22,7 @@ fn parses_an_added_book() {
 }
 
 #[test]
-fn parses_events_descriptions_and_comments_in_file_order() {
+fn parses_events_and_preserves_notes_and_comments_in_file_order() {
     let text = include_str!("fixtures/parsing/events.shelf");
 
     let entries = parse(text).unwrap();
@@ -32,7 +32,7 @@ fn parses_events_descriptions_and_comments_in_file_order() {
         vec![
             Entry {
                 date: date(2026, 9, 23),
-                description: Some("First impression\nSecond line\n\nLast line".into()),
+                notes: Some("First impression\nSecond line\n\nLast line".into()),
                 event: Event::Add {
                     title: "Good Omens".into(),
                     authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
@@ -41,28 +41,28 @@ fn parses_events_descriptions_and_comments_in_file_order() {
             },
             Entry {
                 date: date(2026, 9, 24),
-                description: None,
+                notes: None,
                 event: Event::Start {
                     title: "Good Omens".into(),
                 },
             },
             Entry {
                 date: date(2026, 9, 25),
-                description: Some("Excellent".into()),
+                notes: Some("Excellent".into()),
                 event: Event::Read {
                     title: "Good Omens".into(),
                 },
             },
             Entry {
                 date: date(2026, 9, 22),
-                description: None,
+                notes: None,
                 event: Event::Remove {
                     title: "Unwanted book".into(),
                 },
             },
             Entry {
                 date: date(2026, 9, 26),
-                description: None,
+                notes: None,
                 event: Event::Dnf {
                     title: "Another book".into(),
                 },
@@ -81,7 +81,7 @@ fn omitted_category_defaults_to_unknown_and_quoted_text_supports_escapes() {
         entries,
         vec![Entry {
             date: date(2026, 1, 2),
-            description: None,
+            notes: None,
             event: Event::Add {
                 title: "A \"Title\" \\ Guide".into(),
                 authors: vec!["A \"Writer\"".into(), "B\\C".into()],
@@ -118,13 +118,13 @@ fn parses_keywords_regardless_of_ascii_case() {
 }
 
 #[test]
-fn preserves_blank_lines_within_a_description() {
-    let text = include_str!("fixtures/parsing/description_spacing.shelf");
+fn preserves_blank_lines_within_notes() {
+    let text = include_str!("fixtures/parsing/notes_spacing.shelf");
 
     let entries = parse(text).unwrap();
 
     assert_eq!(
-        entries[0].description.as_deref(),
+        entries[0].notes.as_deref(),
         Some("\nA paragraph\n\nAnother paragraph\n")
     );
 }
@@ -178,13 +178,19 @@ fn rejects_invalid_syntax() {
         "2026-01-01 Start \"Bad \\n escape\"",
         "2026-01-01 Read \"Book\" trailing",
         "2026-01-01 Unknown \"Book\"",
-        "  Description without an entry",
     ];
     let errors = cases.map(|input| parse(input).expect_err(input));
 
     for (input, error) in cases.into_iter().zip(errors) {
         assert_eq!(error.line, 1, "{input}");
     }
+}
+
+#[test]
+fn reports_notes_without_an_entry() {
+    let error = parse("  Notes without an entry").unwrap_err();
+
+    assert_eq!(error.to_string(), "line 1: notes without an entry");
 }
 
 #[test]

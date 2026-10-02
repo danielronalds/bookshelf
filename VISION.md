@@ -27,7 +27,7 @@ Pretty much stealing the idea from plain text accounting, `shelf` is going to be
 - `Remove` to remove a book that hasn't been read from the list
 - `DNF` to mark a book that as being read as not finished. It no longer shows on the reading list
 
-An optional description on each entry is an indented (tab or spaces) collection of text underneath the entry title
+Optional notes for each entry are written as indented (tab or spaces) text underneath the entry title
 
 Lines beginning with `#` are comments, and should be completely ignored.
 
@@ -165,7 +165,7 @@ I uhmed and ahhed about the language choice for this project, between golang or 
 ```rust
 struct Entry {
     date: NaiveDate,
-    description: Option<String>,
+    notes: Option<String>,
     event: Event,
 }
 

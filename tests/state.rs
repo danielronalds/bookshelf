@@ -13,10 +13,10 @@ fn book_table_fields_join_authors_and_omit_status_history() {
         title: "Good Omens".into(),
         authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
         category: "Fiction".into(),
-        description: None,
+        notes: None,
         status: Status::Read {
             date: date(2),
-            description: None,
+            notes: None,
         },
         status_history: vec![Status::Unread { date: date(1) }],
     };
@@ -24,10 +24,7 @@ fn book_table_fields_join_authors_and_omit_status_history() {
     let headers = Book::headers();
     let fields = book.fields();
 
-    assert_eq!(
-        headers,
-        ["Title", "Authors", "Category", "Description", "Status"]
-    );
+    assert_eq!(headers, ["Title", "Authors", "Category", "Notes", "Status"]);
     assert_eq!(
         fields,
         [
@@ -76,7 +73,7 @@ fn added_books_keep_their_details_and_are_sorted_by_title() {
             title: "Zebra".into(),
             authors: vec!["Author".into()],
             category: "Fiction:Fantasy".into(),
-            description: Some("First note".into()),
+            notes: Some("First note".into()),
             status: Status::Unread { date: date(1) },
             status_history: vec![],
         }
@@ -84,7 +81,7 @@ fn added_books_keep_their_details_and_are_sorted_by_title() {
 }
 
 #[test]
-fn transitions_keep_the_add_description_and_prior_statuses_in_ledger_order() {
+fn transitions_preserve_add_notes_and_prior_statuses_in_ledger_order() {
     let entries = fixtures::history();
 
     let bookshelf = build_bookshelf(&entries).unwrap();
@@ -95,36 +92,36 @@ fn transitions_keep_the_add_description_and_prior_statuses_in_ledger_order() {
             title: "Good Omens".into(),
             authors: vec!["Author".into()],
             category: "Fiction:Fantasy".into(),
-            description: Some("Recommendation".into()),
+            notes: Some("Recommendation".into()),
             status: Status::Read {
                 date: date(8),
-                description: None
+                notes: None
             },
             status_history: vec![
                 Status::Unread { date: date(1) },
                 Status::Started {
                     date: date(2),
-                    description: Some("Starting".into())
+                    notes: Some("Starting".into())
                 },
                 Status::Read {
                     date: date(3),
-                    description: Some("Loved it".into())
+                    notes: Some("Loved it".into())
                 },
                 Status::Started {
                     date: date(4),
-                    description: None
+                    notes: None
                 },
                 Status::Dnf {
                     date: date(5),
-                    description: Some("Not now".into())
+                    notes: Some("Not now".into())
                 },
                 Status::Started {
                     date: date(6),
-                    description: Some("Trying again".into())
+                    notes: Some("Trying again".into())
                 },
                 Status::Read {
                     date: date(7),
-                    description: Some("Finished".into())
+                    notes: Some("Finished".into())
                 },
             ],
         }]
@@ -143,7 +140,7 @@ fn read_can_follow_unread_or_dnf_without_a_start() {
         book.status,
         Status::Read {
             date: date(5),
-            description: None
+            notes: None
         }
     );
     assert_eq!(book.status_history.len(), 4);
@@ -161,7 +158,7 @@ fn uses_ledger_order_even_when_dates_are_out_of_order() {
         book.status,
         Status::Read {
             date: date(2),
-            description: None
+            notes: None
         }
     );
     assert_eq!(
@@ -170,7 +167,7 @@ fn uses_ledger_order_even_when_dates_are_out_of_order() {
             Status::Unread { date: date(3) },
             Status::Started {
                 date: date(1),
-                description: None
+                notes: None
             },
         ]
     );
@@ -187,7 +184,7 @@ fn matches_unicode_titles_case_insensitively_without_changing_the_display_title(
         bookshelf.books[0].status,
         Status::Read {
             date: date(2),
-            description: None
+            notes: None
         }
     );
 }
@@ -200,7 +197,7 @@ fn remove_deletes_an_unread_book_and_a_later_add_starts_fresh() {
 
     assert_eq!(bookshelf.books.len(), 1);
     assert_eq!(bookshelf.books[0].title, "Book");
-    assert_eq!(bookshelf.books[0].description.as_deref(), Some("New note"));
+    assert_eq!(bookshelf.books[0].notes.as_deref(), Some("New note"));
     assert_eq!(bookshelf.books[0].status, Status::Unread { date: date(3) });
     assert!(bookshelf.books[0].status_history.is_empty());
     assert_eq!(bookshelf.authors, HashSet::from(["Author".into()]));

@@ -18,8 +18,8 @@ pub struct Book {
     #[tabled(display = "format_authors")]
     pub authors: Vec<String>,
     pub category: String,
-    #[tabled(display = "format_description")]
-    pub description: Option<String>,
+    #[tabled(display = "format_notes")]
+    pub notes: Option<String>,
     pub status: Status,
     /// Prior statuses in ledger order, excluding the current status.
     #[tabled(skip)]
@@ -30,8 +30,8 @@ fn format_authors(authors: &[String]) -> String {
     authors.join(", ")
 }
 
-fn format_description(description: &Option<String>) -> &str {
-    description.as_deref().unwrap_or("")
+fn format_notes(notes: &Option<String>) -> &str {
+    notes.as_deref().unwrap_or("")
 }
 
 /// The event that established a book's current or former reading status.
@@ -42,15 +42,15 @@ pub enum Status {
     },
     Started {
         date: NaiveDate,
-        description: Option<String>,
+        notes: Option<String>,
     },
     Read {
         date: NaiveDate,
-        description: Option<String>,
+        notes: Option<String>,
     },
     Dnf {
         date: NaiveDate,
-        description: Option<String>,
+        notes: Option<String>,
     },
 }
 

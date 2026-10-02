@@ -12,7 +12,7 @@ use chrono::NaiveDate;
 /// Parses shelf ledger text into entries in file order.
 ///
 /// Comments are ignored, unindented blank lines separate entries, and indented
-/// lines become the preceding entry's description. Keywords are ASCII
+/// lines become the preceding entry's notes. Keywords are ASCII
 /// case-insensitive. Parsing checks syntax only, not whether event sequences
 /// are valid for a book.
 ///
@@ -57,7 +57,7 @@ pub fn parse(input: &str) -> Result<Vec<Entry>, ParseError> {
                 return Ok(());
             }
             if line.starts_with([' ', '\t']) {
-                append_description(&mut current, line, line_number)?;
+                append_notes(&mut current, line, line_number)?;
                 return Ok(());
             }
 
@@ -114,7 +114,7 @@ fn parse_entry(line: &str, line_number: usize) -> Result<Entry, ParseError> {
     }
     Ok(Entry {
         date,
-        description: None,
+        notes: None,
         event,
     })
 }
@@ -189,7 +189,7 @@ fn parse_dnf(input: &str, line: usize) -> Result<(Event, &str), ParseError> {
     Ok((Event::Dnf { title }, remaining))
 }
 
-fn append_description(
+fn append_notes(
     current: &mut Option<Entry>,
     line: &str,
     line_number: usize,
@@ -200,14 +200,14 @@ fn append_description(
     }
     let entry = current.as_mut().ok_or_else(|| ParseError {
         line: line_number,
-        message: "description without an entry".into(),
+        message: "notes without an entry".into(),
     })?;
-    // Even an indented blank line contributes a line break to the description.
-    if let Some(description) = &mut entry.description {
-        description.push('\n');
-        description.push_str(text);
+    // Even an indented blank line contributes a line break to the notes.
+    if let Some(notes) = &mut entry.notes {
+        notes.push('\n');
+        notes.push_str(text);
     } else {
-        entry.description = Some(text.to_owned());
+        entry.notes = Some(text.to_owned());
     }
     Ok(())
 }

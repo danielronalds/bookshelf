@@ -30,7 +30,7 @@ use crate::parsing::{Entry, Event};
 /// let entries = vec![
 ///     Entry {
 ///         date: added_on,
-///         description: None,
+///         notes: None,
 ///         event: Event::Add {
 ///             title: "Good Omens".into(),
 ///             authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
@@ -39,7 +39,7 @@ use crate::parsing::{Entry, Event};
 ///     },
 ///     Entry {
 ///         date: read_on,
-///         description: None,
+///         notes: None,
 ///         event: Event::Read { title: "good omens".into() },
 ///     },
 /// ];
@@ -49,7 +49,7 @@ use crate::parsing::{Entry, Event};
 /// assert_eq!(bookshelf.books[0].title, "Good Omens");
 /// assert_eq!(bookshelf.books[0].status, Status::Read {
 ///     date: read_on,
-///     description: None,
+///     notes: None,
 /// });
 /// ```
 pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
@@ -84,7 +84,7 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                         title: title.clone(),
                         authors: authors.clone(),
                         category: category.clone(),
-                        description: entry.description.clone(),
+                        notes: entry.notes.clone(),
                         status: Status::Unread { date: entry.date },
                         status_history: Vec::new(),
                     },
@@ -110,7 +110,7 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
 
                 let next_status = Status::Started {
                     date: entry.date,
-                    description: entry.description.clone(),
+                    notes: entry.notes.clone(),
                 };
                 book.status_history
                     .push(std::mem::replace(&mut book.status, next_status));
@@ -121,7 +121,7 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                     .ok_or_else(|| error("book not found"))?;
                 let next_status = Status::Read {
                     date: entry.date,
-                    description: entry.description.clone(),
+                    notes: entry.notes.clone(),
                 };
                 book.status_history
                     .push(std::mem::replace(&mut book.status, next_status));
@@ -136,7 +136,7 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
 
                 let next_status = Status::Dnf {
                     date: entry.date,
-                    description: entry.description.clone(),
+                    notes: entry.notes.clone(),
                 };
                 book.status_history
                     .push(std::mem::replace(&mut book.status, next_status));

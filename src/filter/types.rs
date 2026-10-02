@@ -2,7 +2,7 @@ use clap::ValueEnum;
 
 use crate::state::Status;
 
-/// A reading status without its event date or description.
+/// A reading status without its event date or notes.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, ValueEnum)]
 pub enum StatusFilter {
     Read,
