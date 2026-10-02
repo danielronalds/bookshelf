@@ -1,0 +1,6 @@
+post-commit:
+  commands:
+    format:
+      run: cargo fmt --check
+    clippy:
+      run: cargo clippy --all-targets -- -D warnings
