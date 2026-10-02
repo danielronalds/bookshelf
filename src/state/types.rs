@@ -55,6 +55,17 @@ pub enum Status {
     },
 }
 
+impl Status {
+    pub fn date(&self) -> &NaiveDate {
+        match self {
+            Self::Unread { date, .. }
+            | Self::Started { date, .. }
+            | Self::Read { date, .. }
+            | Self::Dnf { date, .. } => date,
+        }
+    }
+}
+
 impl Display for Status {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(

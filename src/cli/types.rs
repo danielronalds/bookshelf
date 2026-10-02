@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use bookshelf::filter::StatusFilter;
+use chrono::NaiveDate;
 use clap::{Parser, Subcommand};
 
 #[derive(Parser)]
@@ -35,5 +36,11 @@ pub enum Command {
         /// Filter by book title. Case-Insensitive.
         #[arg(value_name = "BOOK_TITLE")]
         book_title: Option<String>,
+        /// Include books whose current status dates from this date onwards (inclusive).
+        #[arg(long)]
+        from: Option<NaiveDate>,
+        /// Include books whose current status dates up to this date (inclusive).
+        #[arg(long)]
+        until: Option<NaiveDate>,
     },
 }

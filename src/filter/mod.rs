@@ -4,6 +4,7 @@
 
 mod types;
 
+use chrono::NaiveDate;
 pub use types::StatusFilter;
 
 use crate::state::Book;
@@ -37,6 +38,8 @@ use crate::state::Book;
 ///     Some("fantasy".into()),
 ///     vec!["gaiman".into()],
 ///     None,
+///     None,
+///     None,
 /// );
 ///
 /// assert_eq!(books.len(), 1);
@@ -47,6 +50,8 @@ pub fn filter_books<'a>(
     category: Option<String>,
     authors: Vec<String>,
     book_title: Option<String>,
+    from: Option<NaiveDate>,
+    until: Option<NaiveDate>,
 ) -> Vec<&'a Book> {
     books
         .iter()
@@ -77,6 +82,14 @@ pub fn filter_books<'a>(
                     .title
                     .to_lowercase()
                     .contains(&book_title.to_lowercase())
+            }
+
+            if let Some(from) = from {
+                is_match &= &from <= book.status.date()
+            }
+
+            if let Some(until) = until {
+                is_match &= &until >= book.status.date()
             }
 
             is_match

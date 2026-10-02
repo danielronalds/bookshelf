@@ -4,6 +4,7 @@ use bookshelf::{
     filter::{StatusFilter, filter_books},
     parsing, state,
 };
+use chrono::NaiveDate;
 use tabled::{
     Table,
     settings::{Style, Width, location::ByColumnName},
@@ -47,11 +48,21 @@ pub fn list(
     category: Option<String>,
     authors: Vec<String>,
     book_title: Option<String>,
+    from: Option<NaiveDate>,
+    until: Option<NaiveDate>,
 ) -> Result<(), Box<dyn Error>> {
     let bookshelf = build_bookshelf(file)?;
     let num_of_books = bookshelf.books.len();
 
-    let filtered_books = filter_books(&bookshelf.books, statuses, category, authors, book_title);
+    let filtered_books = filter_books(
+        &bookshelf.books,
+        statuses,
+        category,
+        authors,
+        book_title,
+        from,
+        until,
+    );
     let num_of_filtered_books = filtered_books.len();
 
     let mut table = Table::new(filtered_books);

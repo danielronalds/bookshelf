@@ -14,7 +14,11 @@ fn main() {
             category,
             authors,
             book_title,
-        } => commands::list(cli.file, &status, category, authors, book_title),
+            from,
+            until,
+        } => commands::list(
+            cli.file, &status, category, authors, book_title, from, until,
+        ),
     };
 
     if let Err(error) = result {

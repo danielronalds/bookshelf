@@ -226,6 +226,61 @@ fn list_combines_title_query_with_other_filters() {
 }
 
 #[test]
+fn list_from_filters_by_current_status_date_inclusively() {
+    let file = "tests/fixtures/cli/list.bookshelf";
+    let boundary = bookshelf(&["--file", file, "list", "--from=2026-09-25"], None);
+    let later = bookshelf(&["--file", file, "list", "--from=2026-09-26"], None);
+
+    assert!(boundary.status.success());
+    let boundary_stdout = String::from_utf8(boundary.stdout).unwrap();
+    assert!(boundary_stdout.contains("Zebra"));
+    assert!(boundary_stdout.contains("Apple"));
+    assert!(later.status.success());
+    let later_stdout = String::from_utf8(later.stdout).unwrap();
+    assert!(!later_stdout.contains("Zebra"));
+    assert!(later_stdout.contains("Apple"));
+    assert!(later_stdout.contains("1 of 2 books listed"));
+}
+
+#[test]
+fn list_until_filters_by_current_status_date_inclusively_not_history() {
+    let file = "tests/fixtures/cli/list.bookshelf";
+    let boundary = bookshelf(&["--file", file, "list", "--until=2026-09-25"], None);
+    let before_current_status = bookshelf(&["--file", file, "list", "--until=2026-09-24"], None);
+
+    assert!(boundary.status.success());
+    let boundary_stdout = String::from_utf8(boundary.stdout).unwrap();
+    assert!(boundary_stdout.contains("Zebra"));
+    assert!(!boundary_stdout.contains("Apple"));
+    assert!(boundary_stdout.contains("1 of 2 books listed"));
+    assert!(before_current_status.status.success());
+    let earlier_stdout = String::from_utf8(before_current_status.stdout).unwrap();
+    assert!(!earlier_stdout.contains("Zebra"));
+    assert!(!earlier_stdout.contains("Apple"));
+    assert!(earlier_stdout.contains("0 of 2 books listed"));
+}
+
+#[test]
+fn list_combines_from_and_until_as_an_inclusive_range() {
+    let output = bookshelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.bookshelf",
+            "list",
+            "--from=2026-09-25",
+            "--until=2026-09-25",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("Zebra"));
+    assert!(!stdout.contains("Apple"));
+    assert!(stdout.contains("1 of 2 books listed"));
+}
+
+#[test]
 fn list_accepts_file_from_environment() {
     let output = bookshelf(&["list"], Some("tests/fixtures/cli/list.bookshelf"));
 
