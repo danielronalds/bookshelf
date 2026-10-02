@@ -9,7 +9,11 @@ fn main() {
         Command::Check => commands::check(cli.file),
         Command::Authors => commands::authors(cli.file),
         Command::Categories => commands::categories(cli.file),
-        Command::List { status, category } => commands::list(cli.file, &status, category),
+        Command::List {
+            status,
+            category,
+            authors,
+        } => commands::list(cli.file, &status, category, authors),
     };
 
     if let Err(error) = result {

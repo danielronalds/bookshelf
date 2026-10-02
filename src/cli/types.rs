@@ -29,5 +29,8 @@ pub enum Command {
         /// Filter by categories
         #[arg(short, long)]
         category: Option<String>,
+        /// Filter by one or more comma-separated authors.
+        #[arg(short, long, value_delimiter = ',')]
+        authors: Vec<String>,
     },
 }

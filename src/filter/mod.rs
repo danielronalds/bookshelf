@@ -9,6 +9,7 @@ pub fn filter_books<'a>(
     books: &'a [Book],
     statuses: &[StatusFilter],
     category: Option<String>,
+    authors: Vec<String>,
 ) -> Vec<&'a Book> {
     books
         .iter()
@@ -20,7 +21,18 @@ pub fn filter_books<'a>(
             }
 
             if let Some(category) = &category {
-                is_match &= book.category.contains(category)
+                is_match &= book
+                    .category
+                    .to_lowercase()
+                    .contains(&category.to_lowercase())
+            }
+
+            if !authors.is_empty() {
+                is_match &= authors.iter().any(|author| {
+                    book.authors.iter().any(|book_author| {
+                        book_author.to_lowercase().contains(&author.to_lowercase())
+                    })
+                })
             }
 
             is_match
