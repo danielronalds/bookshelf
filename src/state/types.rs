@@ -7,6 +7,7 @@ use tabled::Tabled;
 pub struct Bookshelf {
     pub books: Vec<Book>,
     pub authors: HashSet<String>,
+    pub last_updated: NaiveDate,
 }
 
 /// A book's details from its Add event and its current and previous statuses.

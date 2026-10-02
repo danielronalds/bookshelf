@@ -152,8 +152,19 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
         .flat_map(|(_, book)| book.authors.iter().cloned())
         .collect();
 
+    let last_updated = entries
+        .iter()
+        .map(|entry| entry.date)
+        .max()
+        .ok_or_else(|| StateError {
+            entry_index: 0,
+            title: "ledger".into(),
+            reason: "ledger has no entries".into(),
+        })?;
+
     Ok(Bookshelf {
         books: books.into_iter().map(|(_, book)| book).collect(),
         authors,
+        last_updated,
     })
 }

@@ -4,7 +4,7 @@ mod fixtures;
 use std::collections::HashSet;
 
 use chrono::NaiveDate;
-use shelf::state::{Book, Bookshelf, StateError, Status, build_bookshelf};
+use shelf::state::{Book, StateError, Status, build_bookshelf};
 use tabled::Tabled;
 
 #[test]
@@ -41,16 +41,17 @@ fn book_table_fields_join_authors_and_omit_status_history() {
 }
 
 #[test]
-fn an_empty_ledger_produces_an_empty_bookshelf() {
+fn an_empty_ledger_produces_an_error() {
     let entries = [];
 
-    let bookshelf = build_bookshelf(&entries).unwrap();
+    let error = build_bookshelf(&entries).unwrap_err();
 
     assert_eq!(
-        bookshelf,
-        Bookshelf {
-            books: vec![],
-            authors: HashSet::new()
+        error,
+        StateError {
+            entry_index: 0,
+            title: "ledger".into(),
+            reason: "ledger has no entries".into(),
         }
     );
 }
