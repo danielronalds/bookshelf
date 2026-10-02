@@ -4,7 +4,10 @@ use shelf::{
     filter::{StatusFilter, filter_books},
     parsing, state,
 };
-use tabled::{Table, settings::Style};
+use tabled::{
+    Table,
+    settings::{Style, Width, location::ByColumnName},
+};
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     let _ = build_bookshelf(file)?;
@@ -28,7 +31,14 @@ pub fn list(file: Option<PathBuf>, statuses: &[StatusFilter]) -> Result<(), Box<
     let filtered_bookself = filter_books(&bookshelf.books, statuses);
 
     let mut table = Table::new(filtered_bookself);
-    table.with(Style::modern());
+    table
+        .with(Style::modern())
+        .modify(ByColumnName::new("Title"), Width::wrap(30).keep_words(true))
+        .modify(
+            ByColumnName::new("Author/s"),
+            Width::wrap(20).keep_words(true),
+        )
+        .modify(ByColumnName::new("Notes"), Width::wrap(40).keep_words(true));
 
     println!("Bookshelf {}", bookshelf.last_updated);
 

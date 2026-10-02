@@ -15,7 +15,7 @@ pub struct Bookshelf {
 #[tabled(rename_all = "PascalCase")]
 pub struct Book {
     pub title: String,
-    #[tabled(display = "format_authors")]
+    #[tabled(display = "format_authors", rename = "Author/s")]
     pub authors: Vec<String>,
     pub category: String,
     #[tabled(display = "format_notes")]
