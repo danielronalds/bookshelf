@@ -24,7 +24,10 @@ fn book_table_fields_join_authors_and_omit_status_history() {
     let headers = Book::headers();
     let fields = book.fields();
 
-    assert_eq!(headers, ["Title", "Authors", "Category", "Notes", "Status"]);
+    assert_eq!(
+        headers,
+        ["Title", "Author/s", "Category", "Notes", "Status"]
+    );
     assert_eq!(
         fields,
         [

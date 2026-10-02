@@ -12,9 +12,11 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     let stdout = String::from_utf8(output.stdout).unwrap();
     let header = stdout.lines().find(|line| line.contains("Title")).unwrap();
     let apple = stdout.lines().find(|line| line.contains("Apple")).unwrap();
-    let zebra = stdout.lines().find(|line| line.contains("Zebra")).unwrap();
+    let mut zebra_rows = stdout.lines().skip_while(|line| !line.contains("Zebra"));
+    let zebra = zebra_rows.next().unwrap();
+    let zebra_continuation = zebra_rows.next().unwrap();
 
-    assert!(header.contains("Authors"));
+    assert!(header.contains("Author/s"));
     assert!(header.contains("Category"));
     assert!(header.contains("Notes"));
     assert!(header.contains("Status"));
@@ -22,7 +24,8 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     assert!(stdout.find("Apple").unwrap() < stdout.find("Zebra").unwrap());
     assert!(apple.contains("Another Author"));
     assert!(apple.contains("Unread"));
-    assert!(zebra.contains("Terry Pratchett, Neil Gaiman"));
+    assert!(zebra.contains("Terry Pratchett,"));
+    assert!(zebra_continuation.contains("Neil Gaiman"));
     assert!(zebra.contains("A recommendation"));
     assert!(zebra.contains("Read"));
     assert!(!stdout.contains("Beginning"));
