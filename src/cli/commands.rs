@@ -47,10 +47,12 @@ pub fn list(
     category: Option<String>,
 ) -> Result<(), Box<dyn Error>> {
     let bookshelf = build_bookshelf(file)?;
+    let num_of_books = bookshelf.books.len();
 
-    let filtered_bookself = filter_books(&bookshelf.books, statuses, category);
+    let filtered_books = filter_books(&bookshelf.books, statuses, category);
+    let num_of_filtered_books = filtered_books.len();
 
-    let mut table = Table::new(filtered_bookself);
+    let mut table = Table::new(filtered_books);
     table
         .with(Style::modern())
         .modify(ByColumnName::new("Title"), Width::wrap(30).keep_words(true))
@@ -63,6 +65,8 @@ pub fn list(
     println!("Bookshelf {}", bookshelf.last_updated);
 
     println!("{table}");
+
+    println!("{num_of_filtered_books} of {num_of_books} books listed");
 
     Ok(())
 }
