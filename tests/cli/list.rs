@@ -1,8 +1,11 @@
-use super::shelf;
+use super::bookshelf;
 
 #[test]
 fn list_displays_current_books_sorted_by_title_without_history() {
-    let output = shelf(&["--file", "tests/fixtures/cli/list.shelf", "list"], None);
+    let output = bookshelf(
+        &["--file", "tests/fixtures/cli/list.bookshelf", "list"],
+        None,
+    );
 
     assert!(
         output.status.success(),
@@ -37,8 +40,8 @@ fn list_displays_current_books_sorted_by_title_without_history() {
 
 #[test]
 fn list_wraps_long_titles_and_notes() {
-    let output = shelf(
-        &["--file", "tests/fixtures/cli/wrapping.shelf", "list"],
+    let output = bookshelf(
+        &["--file", "tests/fixtures/cli/wrapping.bookshelf", "list"],
         None,
     );
 
@@ -58,10 +61,10 @@ fn list_wraps_long_titles_and_notes() {
 
 #[test]
 fn list_filters_by_current_status() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/list.shelf",
+            "tests/fixtures/cli/list.bookshelf",
             "list",
             "--status=read",
         ],
@@ -77,10 +80,10 @@ fn list_filters_by_current_status() {
 
 #[test]
 fn list_uses_current_status_not_history() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/list.shelf",
+            "tests/fixtures/cli/list.bookshelf",
             "list",
             "--status=started",
         ],
@@ -95,10 +98,10 @@ fn list_uses_current_status_not_history() {
 
 #[test]
 fn list_accepts_multiple_statuses() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/list.shelf",
+            "tests/fixtures/cli/list.bookshelf",
             "list",
             "--status=read,unread",
         ],
@@ -113,10 +116,10 @@ fn list_accepts_multiple_statuses() {
 
 #[test]
 fn list_rejects_invalid_status() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/list.shelf",
+            "tests/fixtures/cli/list.bookshelf",
             "list",
             "--status=finished",
         ],
@@ -129,10 +132,10 @@ fn list_rejects_invalid_status() {
 
 #[test]
 fn list_filters_by_category_case_insensitively() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/list.shelf",
+            "tests/fixtures/cli/list.bookshelf",
             "list",
             "--category=fantasy",
         ],
@@ -148,9 +151,9 @@ fn list_filters_by_category_case_insensitively() {
 
 #[test]
 fn list_filters_by_authors_case_insensitively_and_accepts_multiple_authors() {
-    let file = "tests/fixtures/cli/list.shelf";
-    let single = shelf(&["--file", file, "list", "--authors=neil"], None);
-    let multiple = shelf(&["--file", file, "list", "--authors=neil,another"], None);
+    let file = "tests/fixtures/cli/list.bookshelf";
+    let single = bookshelf(&["--file", file, "list", "--authors=neil"], None);
+    let multiple = bookshelf(&["--file", file, "list", "--authors=neil,another"], None);
 
     assert!(single.status.success());
     let single_stdout = String::from_utf8(single.stdout).unwrap();
@@ -164,8 +167,8 @@ fn list_filters_by_authors_case_insensitively_and_accepts_multiple_authors() {
 
 #[test]
 fn list_filters_by_title_case_insensitively() {
-    let output = shelf(
-        &["--file", "tests/fixtures/cli/list.shelf", "list", "eBR"],
+    let output = bookshelf(
+        &["--file", "tests/fixtures/cli/list.bookshelf", "list", "eBR"],
         None,
     );
 
@@ -178,10 +181,10 @@ fn list_filters_by_title_case_insensitively() {
 
 #[test]
 fn list_accepts_a_multiword_title_query() {
-    let output = shelf(
+    let output = bookshelf(
         &[
             "--file",
-            "tests/fixtures/cli/wrapping.shelf",
+            "tests/fixtures/cli/wrapping.bookshelf",
             "list",
             "long book",
         ],
@@ -196,8 +199,8 @@ fn list_accepts_a_multiword_title_query() {
 
 #[test]
 fn list_combines_title_query_with_other_filters() {
-    let file = "tests/fixtures/cli/list.shelf";
-    let matching = shelf(
+    let file = "tests/fixtures/cli/list.bookshelf";
+    let matching = bookshelf(
         &[
             "--file",
             file,
@@ -209,7 +212,7 @@ fn list_combines_title_query_with_other_filters() {
         ],
         None,
     );
-    let excluded = shelf(&["--file", file, "list", "--status=unread", "zeb"], None);
+    let excluded = bookshelf(&["--file", file, "list", "--status=unread", "zeb"], None);
 
     assert!(matching.status.success());
     let matching_stdout = String::from_utf8(matching.stdout).unwrap();
@@ -224,7 +227,7 @@ fn list_combines_title_query_with_other_filters() {
 
 #[test]
 fn list_accepts_file_from_environment() {
-    let output = shelf(&["list"], Some("tests/fixtures/cli/list.shelf"));
+    let output = bookshelf(&["list"], Some("tests/fixtures/cli/list.bookshelf"));
 
     assert!(
         output.status.success(),
@@ -237,12 +240,12 @@ fn list_accepts_file_from_environment() {
 #[test]
 fn list_reports_missing_file_and_invalid_ledger() {
     let cases: &[(&[&str], Option<&str>, &str)] = &[
-        (&["list"], None, "SHELF_FILE"),
+        (&["list"], None, "BOOKSHELF_FILE"),
         (
             &[
                 "list",
                 "--file",
-                "tests/fixtures/parsing/invalid_second_entry.shelf",
+                "tests/fixtures/parsing/invalid_second_entry.bookshelf",
             ],
             None,
             "line 3",
@@ -250,7 +253,7 @@ fn list_reports_missing_file_and_invalid_ledger() {
     ];
 
     for (args, environment_file, expected_error) in cases {
-        let output = shelf(args, *environment_file);
+        let output = bookshelf(args, *environment_file);
 
         assert!(!output.status.success());
         assert!(String::from_utf8_lossy(&output.stderr).contains(expected_error));

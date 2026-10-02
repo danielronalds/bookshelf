@@ -1,7 +1,7 @@
-//! Parses plain-text shelf ledgers into dated [`Entry`] values.
+//! Parses plain-text bookshelf ledgers into dated [`Entry`] values.
 //!
 //! [`parse`] preserves event order and reports the first syntax error. Deciding
-//! whether those events form a valid book history belongs to shelf-state logic.
+//! whether those events form a valid book history belongs to state logic.
 
 mod types;
 
@@ -9,7 +9,7 @@ pub use types::{Entry, Event, ParseError};
 
 use chrono::NaiveDate;
 
-/// Parses shelf ledger text into entries in file order.
+/// Parses bookshelf ledger text into entries in file order.
 ///
 /// Comments are ignored, unindented blank lines separate entries, and indented
 /// lines become the preceding entry's notes. Keywords are ASCII
@@ -23,14 +23,14 @@ use chrono::NaiveDate;
 /// # Examples
 ///
 /// ```
-/// use shelf::parsing::{parse, Event};
+/// use bookshelf::parsing::{parse, Event};
 ///
-/// let shelf_text = r#"
+/// let ledger_text = r#"
 /// 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
 ///
 /// 2026-09-24 Start "Good Omens"
 /// "#;
-/// let entries = parse(shelf_text).unwrap();
+/// let entries = parse(ledger_text).unwrap();
 ///
 /// assert_eq!(entries[0].event, Event::Add {
 ///     title: "Good Omens".into(),

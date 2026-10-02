@@ -1,9 +1,9 @@
-use super::shelf;
+use super::bookshelf;
 
 #[test]
 fn authors_lists_authors_in_alphabetical_order() {
-    let output = shelf(
-        &["--file", "tests/fixtures/cli/list.shelf", "authors"],
+    let output = bookshelf(
+        &["--file", "tests/fixtures/cli/list.bookshelf", "authors"],
         None,
     );
 
@@ -16,8 +16,8 @@ fn authors_lists_authors_in_alphabetical_order() {
 
 #[test]
 fn categories_lists_categories_in_alphabetical_order() {
-    let output = shelf(
-        &["--file", "tests/fixtures/cli/list.shelf", "categories"],
+    let output = bookshelf(
+        &["--file", "tests/fixtures/cli/list.bookshelf", "categories"],
         None,
     );
 

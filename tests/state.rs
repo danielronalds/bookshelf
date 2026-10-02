@@ -3,8 +3,8 @@ mod fixtures;
 
 use std::collections::HashSet;
 
+use bookshelf::state::{Book, StateError, Status, build_bookshelf};
 use chrono::NaiveDate;
-use shelf::state::{Book, StateError, Status, build_bookshelf};
 use tabled::Tabled;
 
 #[test]

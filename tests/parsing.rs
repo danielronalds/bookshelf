@@ -1,9 +1,9 @@
+use bookshelf::parsing::{Entry, Event, parse};
 use chrono::NaiveDate;
-use shelf::parsing::{Entry, Event, parse};
 
 #[test]
 fn parses_an_added_book() {
-    let text = include_str!("fixtures/parsing/single_add.shelf");
+    let text = include_str!("fixtures/parsing/single_add.bookshelf");
 
     let entries = parse(text).unwrap();
 
@@ -23,7 +23,7 @@ fn parses_an_added_book() {
 
 #[test]
 fn parses_events_and_preserves_notes_and_comments_in_file_order() {
-    let text = include_str!("fixtures/parsing/events.shelf");
+    let text = include_str!("fixtures/parsing/events.bookshelf");
 
     let entries = parse(text).unwrap();
 
@@ -73,7 +73,7 @@ fn parses_events_and_preserves_notes_and_comments_in_file_order() {
 
 #[test]
 fn omitted_category_defaults_to_unknown_and_quoted_text_supports_escapes() {
-    let text = include_str!("fixtures/parsing/escapes.shelf");
+    let text = include_str!("fixtures/parsing/escapes.bookshelf");
 
     let entries = parse(text).unwrap();
 
@@ -119,7 +119,7 @@ fn parses_keywords_regardless_of_ascii_case() {
 
 #[test]
 fn preserves_blank_lines_within_notes() {
-    let text = include_str!("fixtures/parsing/notes_spacing.shelf");
+    let text = include_str!("fixtures/parsing/notes_spacing.bookshelf");
 
     let entries = parse(text).unwrap();
 
@@ -134,7 +134,7 @@ fn empty_files_and_comments_produce_no_entries() {
     let inputs = [
         "",
         "# A comment\n\n# Another comment\n",
-        include_str!("fixtures/parsing/blank_lines.shelf"),
+        include_str!("fixtures/parsing/blank_lines.bookshelf"),
     ];
 
     let results = inputs.map(|input| parse(input).unwrap());
@@ -155,7 +155,7 @@ fn accepts_dates_without_zero_padded_months_or_days() {
 
 #[test]
 fn reports_the_first_error_with_its_source_line() {
-    let text = include_str!("fixtures/parsing/invalid_second_entry.shelf");
+    let text = include_str!("fixtures/parsing/invalid_second_entry.bookshelf");
 
     let error = parse(text).unwrap_err();
 

@@ -1,13 +1,13 @@
 use std::path::PathBuf;
 
+use bookshelf::filter::StatusFilter;
 use clap::{Parser, Subcommand};
-use shelf::filter::StatusFilter;
 
 #[derive(Parser)]
 #[command(about = "A plain-text reading ledger")]
 pub struct Cli {
-    /// Path to the shelf ledger (overrides SHELF_FILE).
-    #[arg(short, long, env = "SHELF_FILE", global = true)]
+    /// Path to the bookshelf ledger (overrides BOOKSHELF_FILE).
+    #[arg(short, long, env = "BOOKSHELF_FILE", global = true)]
     pub file: Option<PathBuf>,
     #[command(subcommand)]
     pub command: Command,

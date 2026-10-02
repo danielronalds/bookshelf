@@ -8,4 +8,4 @@ run = "lefthook install"
 
 [tasks.docs]
 description = "Serve the rust docs for the project"
-run = "cargo doc && xdg-open http://docs.localhost:8000/shelf && python3 -m http.server --directory target/doc/"
+run = "cargo doc && xdg-open http://docs.localhost:8000/bookshelf && python3 -m http.server --directory target/doc/"

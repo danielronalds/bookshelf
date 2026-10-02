@@ -22,8 +22,8 @@ use crate::parsing::{Entry, Event};
 ///
 /// ```
 /// use chrono::NaiveDate;
-/// use shelf::parsing::{Entry, Event};
-/// use shelf::state::{build_bookshelf, Status};
+/// use bookshelf::parsing::{Entry, Event};
+/// use bookshelf::state::{build_bookshelf, Status};
 ///
 /// let added_on = NaiveDate::from_ymd_opt(2026, 9, 23).unwrap();
 /// let read_on = NaiveDate::from_ymd_opt(2026, 9, 24).unwrap();

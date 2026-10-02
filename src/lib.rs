@@ -6,15 +6,15 @@
 //! # Examples
 //!
 //! ```
-//! use shelf::parsing::parse;
-//! use shelf::state::{build_bookshelf, Status};
+//! use bookshelf::parsing::parse;
+//! use bookshelf::state::{build_bookshelf, Status};
 //!
-//! let shelf_text = r#"
+//! let ledger_text = r#"
 //! 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
 //!
 //! 2026-09-24 Read "good omens"
 //! "#;
-//! let entries = parse(shelf_text).unwrap();
+//! let entries = parse(ledger_text).unwrap();
 //!
 //! let bookshelf = build_bookshelf(&entries).unwrap();
 //!

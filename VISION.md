@@ -1,8 +1,8 @@
-# `shelf`
+# `bookshelf`
 
 ## Overview
 
-The idea for `shelf` is inspired from Plain Text Accounting, essentially I want a plan text "ledger" of all my books I've read and want to read, and then be able to query that data.
+The idea for `bookshelf` is inspired from Plain Text Accounting, essentially I want a plan text "ledger" of all my books I've read and want to read, and then be able to query that data.
 
 ## Problem Statement
 
@@ -17,9 +17,9 @@ However, it is great being able to see my list and modify it from anywhere, that
 
 ## Solution Overview
 
-### Shelf File
+### Bookshelf File
 
-Pretty much stealing the idea from plain text accounting, `shelf` is going to be a cli program that interprets a plain text "ledger" append only file that is a reading list. My initial idea is that there is going to be the following types of entries:
+Pretty much stealing the idea from plain text accounting, `bookshelf` is going to be a cli program that interprets a plain text "ledger" append only file that is a reading list. My initial idea is that there is going to be the following types of entries:
 
 - `Add` to add a book to the to be read list. `by` should come after the title and accepts one or more comma-separated, quoted author names. `to` is an optional modifier to add a category to "shelve" the book into, this defaults to `unknown`
 - `Start` to mark an existing book as being read
@@ -74,7 +74,7 @@ Lines beginning with `#` are comments, and should be completely ignored.
 	I don't want to continue this series. Theres a talking cat FFS!
 ```
 
-### Querying the Shelf file
+### Querying the Bookshelf file
 
 Similar to what `hledger` offers for personal finance, I want to be able to ask questions about my reading habits. For example:
 
@@ -101,60 +101,60 @@ How these flags work together can be seen in the example below:
 **What have I read in 2026?**
 
 ```console
-$ shelf list --status=read --since=2026-01-01 --until=2026-12-31
+$ bookshelf list --status=read --since=2026-01-01 --until=2026-12-31
 ```
 
 **What unread books sci-fi books are on my list?**
 
 ```console
-$ shelf list --status=unread --category=Fiction:SciFi
+$ bookshelf list --status=unread --category=Fiction:SciFi
 ```
 
 **What book/s am I currently reading?**
 
 ```console
-$ shelf list --status=started
+$ bookshelf list --status=started
 ```
 
 **What did I read last month?**
 
 ```console
-$ shelf list --status=read --since=2026-08-01 --until=2026-08-31
+$ bookshelf list --status=read --since=2026-08-01 --until=2026-08-31
 ```
 
 **What sci-fi books have I read?**
 
 ```console
-$ shelf list --status=read --category=Fiction:SciFi
+$ bookshelf list --status=read --category=Fiction:SciFi
 ```
 
 **What books are on my shelf by Matt Dinniman**
 
 ```console
-$ shelf list --author="Matt Dinniman"
+$ bookshelf list --author="Matt Dinniman"
 ```
 
 **What books are on my shelf by Terry Pratchett or Neil Gaiman?**
 
 ```console
-$ shelf list --author="Terry Pratchett,Neil Gaiman"
+$ bookshelf list --author="Terry Pratchett,Neil Gaiman"
 ```
 
 **What Star Wars books have I read?**
 
 ```console
-$ shelf list --status=read "star wars"
+$ bookshelf list --status=read "star wars"
 ```
 
 **What books did I DNF in 2026?**
 
 ```console
-$ shelf list --status=dnf --since=2026-01-01 --until=2026-12-31
+$ bookshelf list --status=dnf --since=2026-01-01 --until=2026-12-31
 ```
 
 ### `check` command
 
-This will just be a simple command that allows a user to check that their `.shelf` file is valid. Essentially it'll load and parse the file, and return any errors if parsing fails
+This will just be a simple command that allows a user to check that their `.bookshelf` file is valid. Essentially it'll load and parse the file, and return any errors if parsing fails
 
 ## Technical Approach
 

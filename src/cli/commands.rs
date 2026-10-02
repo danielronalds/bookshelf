@@ -1,6 +1,6 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
-use shelf::{
+use bookshelf::{
     filter::{StatusFilter, filter_books},
     parsing, state,
 };
@@ -78,7 +78,7 @@ fn build_bookshelf(file: Option<PathBuf>) -> Result<state::Bookshelf, Box<dyn Er
     let file = file.ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
-            "a file is required: pass --file or set SHELF_FILE",
+            "a file is required: pass --file or set BOOKSHELF_FILE",
         )
     })?;
     let text = fs::read_to_string(&file)
