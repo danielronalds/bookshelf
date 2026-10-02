@@ -25,5 +25,6 @@
 //! });
 //! ```
 
+pub mod filter;
 pub mod parsing;
 pub mod state;

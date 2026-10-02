@@ -1,6 +1,9 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
-use shelf::{parsing, state};
+use shelf::{
+    filter::{StatusFilter, filter_books},
+    parsing, state,
+};
 use tabled::{Table, settings::Style};
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
@@ -19,10 +22,12 @@ pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
-pub fn list(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
+pub fn list(file: Option<PathBuf>, statuses: &[StatusFilter]) -> Result<(), Box<dyn Error>> {
     let bookshelf = build_bookshelf(file)?;
 
-    let mut table = Table::new(bookshelf.books);
+    let filtered_bookself = filter_books(&bookshelf.books, statuses);
+
+    let mut table = Table::new(filtered_bookself);
     table.with(Style::modern());
 
     println!("Bookshelf {}", bookshelf.last_updated);

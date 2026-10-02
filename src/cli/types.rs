@@ -1,6 +1,7 @@
 use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
+use shelf::filter::StatusFilter;
 
 #[derive(Parser)]
 #[command(about = "A plain-text reading ledger")]
@@ -19,5 +20,9 @@ pub enum Command {
     /// List all authors of books in the bookshelf
     Authors,
     /// Display all books currently on the shelf.
-    List,
+    List {
+        /// Filter by one or more comma-separated current statuses.
+        #[arg(short, long, value_delimiter = ',')]
+        status: Vec<StatusFilter>,
+    },
 }

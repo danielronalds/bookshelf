@@ -10,14 +10,14 @@ fn list_displays_current_books_sorted_by_title_without_history() {
         String::from_utf8_lossy(&output.stderr)
     );
     let stdout = String::from_utf8(output.stdout).unwrap();
-    let header = stdout.lines().find(|line| line.contains("title")).unwrap();
+    let header = stdout.lines().find(|line| line.contains("Title")).unwrap();
     let apple = stdout.lines().find(|line| line.contains("Apple")).unwrap();
     let zebra = stdout.lines().find(|line| line.contains("Zebra")).unwrap();
 
-    assert!(header.contains("authors"));
-    assert!(header.contains("category"));
-    assert!(header.contains("description"));
-    assert!(header.contains("status"));
+    assert!(header.contains("Authors"));
+    assert!(header.contains("Category"));
+    assert!(header.contains("Description"));
+    assert!(header.contains("Status"));
     assert!(!stdout.contains("status_history"));
     assert!(stdout.find("Apple").unwrap() < stdout.find("Zebra").unwrap());
     assert!(apple.contains("Another Author"));
@@ -28,6 +28,76 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     assert!(!stdout.contains("Beginning"));
     assert!(!stdout.contains("Finished"));
     assert!(!stdout.contains("Started"));
+}
+
+#[test]
+fn list_filters_by_current_status() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.shelf",
+            "list",
+            "--status=read",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("Zebra"));
+    assert!(!stdout.contains("Apple"));
+}
+
+#[test]
+fn list_uses_current_status_not_history() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.shelf",
+            "list",
+            "--status=started",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(!stdout.contains("Zebra"));
+    assert!(!stdout.contains("Apple"));
+}
+
+#[test]
+fn list_accepts_multiple_statuses() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.shelf",
+            "list",
+            "--status=read,unread",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("Zebra"));
+    assert!(stdout.contains("Apple"));
+}
+
+#[test]
+fn list_rejects_invalid_status() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/list.shelf",
+            "list",
+            "--status=finished",
+        ],
+        None,
+    );
+
+    assert!(!output.status.success());
+    assert!(String::from_utf8_lossy(&output.stderr).contains("finished"));
 }
 
 #[test]

@@ -26,7 +26,7 @@ fn book_table_fields_join_authors_and_omit_status_history() {
 
     assert_eq!(
         headers,
-        ["title", "authors", "category", "description", "status"]
+        ["Title", "Authors", "Category", "Description", "Status"]
     );
     assert_eq!(
         fields,
@@ -35,7 +35,7 @@ fn book_table_fields_join_authors_and_omit_status_history() {
             "Terry Pratchett, Neil Gaiman",
             "Fiction",
             "",
-            "Read"
+            "Read 2026-01-02"
         ]
     );
 }

@@ -8,7 +8,7 @@ fn main() {
     let result = match cli.command {
         Command::Check => commands::check(cli.file),
         Command::Authors => commands::authors(cli.file),
-        Command::List => commands::list(cli.file),
+        Command::List { status } => commands::list(cli.file, &status),
     };
 
     if let Err(error) = result {
