@@ -36,6 +36,7 @@ use crate::state::Book;
 ///     &[StatusFilter::Read],
 ///     Some("fantasy".into()),
 ///     vec!["gaiman".into()],
+///     None,
 /// );
 ///
 /// assert_eq!(books.len(), 1);
@@ -45,6 +46,7 @@ pub fn filter_books<'a>(
     statuses: &[StatusFilter],
     category: Option<String>,
     authors: Vec<String>,
+    book_title: Option<String>,
 ) -> Vec<&'a Book> {
     books
         .iter()
@@ -68,6 +70,13 @@ pub fn filter_books<'a>(
                         book_author.to_lowercase().contains(&author.to_lowercase())
                     })
                 })
+            }
+
+            if let Some(book_title) = &book_title {
+                is_match &= book
+                    .title
+                    .to_lowercase()
+                    .contains(&book_title.to_lowercase())
             }
 
             is_match

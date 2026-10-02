@@ -26,11 +26,14 @@ pub enum Command {
         /// Filter by one or more comma-separated current statuses.
         #[arg(short, long, value_delimiter = ',')]
         status: Vec<StatusFilter>,
-        /// Filter by categories
+        /// Filter by a case-insensitive category substring.
         #[arg(short, long)]
         category: Option<String>,
-        /// Filter by one or more comma-separated authors.
+        /// Filter by one or more comma-separated authors. Case-Insensitive.
         #[arg(short, long, value_delimiter = ',')]
         authors: Vec<String>,
+        /// Filter by book title. Case-Insensitive.
+        #[arg(value_name = "BOOK_TITLE")]
+        book_title: Option<String>,
     },
 }

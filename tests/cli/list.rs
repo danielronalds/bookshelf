@@ -163,6 +163,66 @@ fn list_filters_by_authors_case_insensitively_and_accepts_multiple_authors() {
 }
 
 #[test]
+fn list_filters_by_title_case_insensitively() {
+    let output = shelf(
+        &["--file", "tests/fixtures/cli/list.shelf", "list", "eBR"],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("Zebra"));
+    assert!(!stdout.contains("Apple"));
+    assert!(stdout.contains("1 of 2 books listed"));
+}
+
+#[test]
+fn list_accepts_a_multiword_title_query() {
+    let output = shelf(
+        &[
+            "--file",
+            "tests/fixtures/cli/wrapping.shelf",
+            "list",
+            "long book",
+        ],
+        None,
+    );
+
+    assert!(output.status.success());
+    let stdout = String::from_utf8(output.stdout).unwrap();
+    assert!(stdout.contains("A Very Long"));
+    assert!(stdout.contains("1 of 1 books listed"));
+}
+
+#[test]
+fn list_combines_title_query_with_other_filters() {
+    let file = "tests/fixtures/cli/list.shelf";
+    let matching = shelf(
+        &[
+            "--file",
+            file,
+            "list",
+            "--status=read",
+            "--category=fantasy",
+            "--authors=neil",
+            "zeb",
+        ],
+        None,
+    );
+    let excluded = shelf(&["--file", file, "list", "--status=unread", "zeb"], None);
+
+    assert!(matching.status.success());
+    let matching_stdout = String::from_utf8(matching.stdout).unwrap();
+    assert!(matching_stdout.contains("Zebra"));
+    assert!(matching_stdout.contains("1 of 2 books listed"));
+    assert!(excluded.status.success());
+    let excluded_stdout = String::from_utf8(excluded.stdout).unwrap();
+    assert!(!excluded_stdout.contains("Zebra"));
+    assert!(!excluded_stdout.contains("Apple"));
+    assert!(excluded_stdout.contains("0 of 2 books listed"));
+}
+
+#[test]
 fn list_accepts_file_from_environment() {
     let output = shelf(&["list"], Some("tests/fixtures/cli/list.shelf"));
 

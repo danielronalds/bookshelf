@@ -13,7 +13,8 @@ fn main() {
             status,
             category,
             authors,
-        } => commands::list(cli.file, &status, category, authors),
+            book_title,
+        } => commands::list(cli.file, &status, category, authors, book_title),
     };
 
     if let Err(error) = result {
