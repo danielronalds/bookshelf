@@ -11,6 +11,7 @@ pub struct Bookshelf {
 
 /// A book's details from its Add event and its current and previous statuses.
 #[derive(Debug, PartialEq, Eq, Tabled)]
+#[tabled(rename_all = "PascalCase")]
 pub struct Book {
     pub title: String,
     #[tabled(display = "format_authors")]
@@ -58,10 +59,10 @@ impl Display for Status {
             f,
             "{}",
             match self {
-                Self::Unread { .. } => "Unread",
-                Self::Started { .. } => "Started",
-                Self::Read { .. } => "Read",
-                Self::Dnf { .. } => "DNF",
+                Self::Unread { .. } => "Unread".to_string(),
+                Self::Started { date, .. } => format!("Started {}", date),
+                Self::Read { date, .. } => format!("Read {}", date),
+                Self::Dnf { date, .. } => format!("Dnf {}", date),
             }
         )
     }

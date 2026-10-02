@@ -1,7 +1,7 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
 use shelf::{parsing, state};
-use tabled::{Table, settings::Style};
+use tabled::{Table, settings::{Style}};
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     let _ = build_bookshelf(file)?;
