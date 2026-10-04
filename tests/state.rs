@@ -18,7 +18,10 @@ fn book_table_fields_join_authors_and_omit_status_history() {
             date: date(2),
             notes: None,
         },
-        status_history: vec![Status::Unread { date: date(1) }],
+        status_history: vec![Status::Unread {
+            date: date(1),
+            notes: None,
+        }],
     };
 
     let headers = Book::headers();
@@ -77,7 +80,10 @@ fn added_books_keep_their_details_and_are_sorted_by_title() {
             authors: vec!["Author".into()],
             category: "Fiction:Fantasy".into(),
             notes: Some("First note".into()),
-            status: Status::Unread { date: date(1) },
+            status: Status::Unread {
+                date: date(1),
+                notes: Some("First note".into())
+            },
             status_history: vec![],
         }
     );
@@ -95,13 +101,16 @@ fn transitions_preserve_add_notes_and_prior_statuses_in_ledger_order() {
             title: "Good Omens".into(),
             authors: vec!["Author".into()],
             category: "Fiction:Fantasy".into(),
-            notes: Some("Recommendation".into()),
+            notes: Some("Finished".into()),
             status: Status::Read {
                 date: date(8),
                 notes: None
             },
             status_history: vec![
-                Status::Unread { date: date(1) },
+                Status::Unread {
+                    date: date(1),
+                    notes: Some("Recommendation".into())
+                },
                 Status::Started {
                     date: date(2),
                     notes: Some("Starting".into())
@@ -167,7 +176,10 @@ fn uses_ledger_order_even_when_dates_are_out_of_order() {
     assert_eq!(
         book.status_history,
         [
-            Status::Unread { date: date(3) },
+            Status::Unread {
+                date: date(3),
+                notes: None
+            },
             Status::Started {
                 date: date(1),
                 notes: None
@@ -201,7 +213,13 @@ fn remove_deletes_an_unread_book_and_a_later_add_starts_fresh() {
     assert_eq!(bookshelf.books.len(), 1);
     assert_eq!(bookshelf.books[0].title, "Book");
     assert_eq!(bookshelf.books[0].notes.as_deref(), Some("New note"));
-    assert_eq!(bookshelf.books[0].status, Status::Unread { date: date(3) });
+    assert_eq!(
+        bookshelf.books[0].status,
+        Status::Unread {
+            date: date(3),
+            notes: Some("New note".into())
+        }
+    );
     assert!(bookshelf.books[0].status_history.is_empty());
     assert_eq!(bookshelf.authors, HashSet::from(["Author".into()]));
 }

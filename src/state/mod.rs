@@ -85,7 +85,10 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                         authors: authors.clone(),
                         category: category.clone(),
                         notes: entry.notes.clone(),
-                        status: Status::Unread { date: entry.date },
+                        status: Status::Unread {
+                            date: entry.date,
+                            notes: entry.notes.clone(),
+                        },
                         status_history: Vec::new(),
                     },
                 );
@@ -108,6 +111,10 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                     return Err(error("book is already started"));
                 }
 
+                if let Some(notes) = entry.notes.clone() {
+                    book.notes = Some(notes);
+                }
+
                 let next_status = Status::Started {
                     date: entry.date,
                     notes: entry.notes.clone(),
@@ -119,6 +126,11 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                 let book = books_by_title
                     .get_mut(&key)
                     .ok_or_else(|| error("book not found"))?;
+
+                if let Some(notes) = entry.notes.clone() {
+                    book.notes = Some(notes);
+                }
+
                 let next_status = Status::Read {
                     date: entry.date,
                     notes: entry.notes.clone(),
@@ -132,6 +144,10 @@ pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
                     .ok_or_else(|| error("book not found"))?;
                 if !matches!(book.status, Status::Started { .. }) {
                     return Err(error("book must be started to DNF"));
+                }
+
+                if let Some(notes) = entry.notes.clone() {
+                    book.notes = Some(notes);
                 }
 
                 let next_status = Status::Dnf {

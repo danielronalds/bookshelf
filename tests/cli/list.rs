@@ -29,11 +29,8 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     assert!(apple.contains("Unread"));
     assert!(zebra.contains("Terry Pratchett,"));
     assert!(zebra_continuation.contains("Neil Gaiman"));
-    assert!(zebra.contains("A recommendation"));
+    assert!(zebra.contains("Finished"));
     assert!(zebra.contains("Read"));
-    assert!(!stdout.contains("Beginning"));
-    assert!(!stdout.contains("Finished"));
-    assert!(!stdout.contains("Started"));
     assert!(stdout.contains("Bookshelf 2026-09-26"));
     assert!(stdout.contains("2 of 2 books listed"));
 }

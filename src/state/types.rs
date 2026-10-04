@@ -40,6 +40,7 @@ fn format_notes(notes: &Option<String>) -> &str {
 pub enum Status {
     Unread {
         date: NaiveDate,
+        notes: Option<String>,
     },
     Started {
         date: NaiveDate,
