@@ -6,19 +6,20 @@ use cli::{Cli, Command, commands};
 fn main() {
     let cli = Cli::parse();
     let result = match cli.command {
-        Command::Check => commands::check(cli.file),
-        Command::Authors => commands::authors(cli.file),
-        Command::Categories => commands::categories(cli.file),
-        Command::List {
+        Some(Command::Check) => commands::check(cli.file),
+        Some(Command::Authors) => commands::authors(cli.file),
+        Some(Command::Categories) => commands::categories(cli.file),
+        Some(Command::List {
             status,
             category,
             authors,
             book_title,
             from,
             until,
-        } => commands::list(
+        }) => commands::list(
             cli.file, &status, category, authors, book_title, from, until,
         ),
+        None => commands::list(cli.file, &[], None, vec![], None, None, None),
     };
 
     if let Err(error) = result {

@@ -8,10 +8,10 @@ use clap::{Parser, Subcommand};
 #[command(about = "A plain-text reading ledger")]
 pub struct Cli {
     /// Path to the bookshelf ledger (overrides BOOKSHELF_FILE).
-    #[arg(short, long, env = "BOOKSHELF_FILE", global = true)]
+    #[arg(short, long, env = "SHELF_FILE", global = true)]
     pub file: Option<PathBuf>,
     #[command(subcommand)]
-    pub command: Command,
+    pub command: Option<Command>,
 }
 
 #[derive(Subcommand)]
