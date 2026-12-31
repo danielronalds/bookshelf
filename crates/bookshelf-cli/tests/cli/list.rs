@@ -19,18 +19,28 @@ fn list_displays_current_books_sorted_by_title_without_history() {
     let zebra = zebra_rows.next().unwrap();
     let zebra_continuation = zebra_rows.next().unwrap();
 
-    assert!(header.contains("Author/s"));
-    assert!(header.contains("Category"));
-    assert!(header.contains("Notes"));
-    assert!(header.contains("Status"));
+    assert_eq!(
+        header
+            .trim_matches('│')
+            .split('│')
+            .map(str::trim)
+            .collect::<Vec<_>>(),
+        ["Title", "Author/s", "Category", "Notes", "Status"]
+    );
     assert!(!stdout.contains("status_history"));
     assert!(stdout.find("Apple").unwrap() < stdout.find("Zebra").unwrap());
-    assert!(apple.contains("Another Author"));
-    assert!(apple.contains("Unread"));
+    assert_eq!(
+        apple
+            .trim_matches('│')
+            .split('│')
+            .map(str::trim)
+            .collect::<Vec<_>>(),
+        ["Apple", "Another Author", "Fiction", "", "Unread"]
+    );
     assert!(zebra.contains("Terry Pratchett,"));
     assert!(zebra_continuation.contains("Neil Gaiman"));
     assert!(zebra.contains("Finished"));
-    assert!(zebra.contains("Read"));
+    assert!(zebra.contains("Read 2026-09-25"));
     assert!(stdout.contains("Bookshelf 2026-09-26"));
     assert!(stdout.contains("2 of 2 books listed"));
 }
@@ -297,7 +307,7 @@ fn list_reports_missing_file_and_invalid_ledger() {
             &[
                 "list",
                 "--file",
-                "tests/fixtures/parsing/invalid_second_entry.bookshelf",
+                "tests/fixtures/cli/invalid-syntax.bookshelf",
             ],
             None,
             "line 3",

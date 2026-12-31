@@ -6,6 +6,10 @@ lefthook = "2.1.11"
 description = "Install Git hooks"
 run = "lefthook install"
 
+[tasks.install-cli]
+description = "Install or replace the bookshelf CLI from this checkout"
+run = "cargo install --locked --force --path crates/bookshelf-cli"
+
 [tasks.docs]
 description = "Serve the rust docs for the project"
-run = "cargo doc && xdg-open http://docs.localhost:8000/bookshelf && python3 -m http.server --directory target/doc/"
+run = "cargo doc -p bookshelf-core && xdg-open http://docs.localhost:8000/bookshelf_core/ && python3 -m http.server --directory target/doc/"

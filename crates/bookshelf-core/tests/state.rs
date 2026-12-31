@@ -3,45 +3,8 @@ mod fixtures;
 
 use std::collections::HashSet;
 
-use bookshelf::state::{Book, StateError, Status, build_bookshelf};
+use bookshelf_core::state::{Book, StateError, Status, build_bookshelf};
 use chrono::NaiveDate;
-use tabled::Tabled;
-
-#[test]
-fn book_table_fields_join_authors_and_omit_status_history() {
-    let book = Book {
-        title: "Good Omens".into(),
-        authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
-        category: "Fiction".into(),
-        notes: None,
-        status: Status::Read {
-            date: date(2),
-            notes: None,
-        },
-        status_history: vec![Status::Unread {
-            date: date(1),
-            notes: None,
-        }],
-    };
-
-    let headers = Book::headers();
-    let fields = book.fields();
-
-    assert_eq!(
-        headers,
-        ["Title", "Author/s", "Category", "Notes", "Status"]
-    );
-    assert_eq!(
-        fields,
-        [
-            "Good Omens",
-            "Terry Pratchett, Neil Gaiman",
-            "Fiction",
-            "",
-            "Read 2026-01-02"
-        ]
-    );
-}
 
 #[test]
 fn an_empty_ledger_produces_an_error() {

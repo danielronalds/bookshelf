@@ -16,9 +16,12 @@ fn main() {
             book_title,
             from,
             until,
-        }) => commands::list(
-            cli.file, &status, category, authors, book_title, from, until,
-        ),
+        }) => {
+            let statuses = status.into_iter().map(Into::into).collect::<Vec<_>>();
+            commands::list(
+                cli.file, &statuses, category, authors, book_title, from, until,
+            )
+        }
         None => commands::list(cli.file, &[], None, vec![], None, None, None),
     };
 

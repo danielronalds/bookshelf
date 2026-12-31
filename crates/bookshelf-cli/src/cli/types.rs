@@ -1,8 +1,12 @@
 use std::path::PathBuf;
 
-use bookshelf::filter::StatusFilter;
+use bookshelf_core::{
+    filter::StatusFilter,
+    state::{Book, Status},
+};
 use chrono::NaiveDate;
-use clap::{Parser, Subcommand};
+use clap::{Parser, Subcommand, ValueEnum};
+use tabled::Tabled;
 
 #[derive(Parser)]
 #[command(about = "A plain-text reading ledger")]
@@ -26,7 +30,7 @@ pub enum Command {
     List {
         /// Filter by one or more comma-separated current statuses.
         #[arg(short, long, value_delimiter = ',')]
-        status: Vec<StatusFilter>,
+        status: Vec<StatusArgument>,
         /// Filter by a case-insensitive category substring.
         #[arg(short, long)]
         category: Option<String>,
@@ -43,4 +47,46 @@ pub enum Command {
         #[arg(long)]
         until: Option<NaiveDate>,
     },
+}
+
+#[derive(Clone, ValueEnum)]
+pub enum StatusArgument {
+    Read,
+    Unread,
+    Started,
+    Dnf,
+}
+
+impl From<StatusArgument> for StatusFilter {
+    fn from(status: StatusArgument) -> Self {
+        match status {
+            StatusArgument::Read => Self::Read,
+            StatusArgument::Unread => Self::Unread,
+            StatusArgument::Started => Self::Started,
+            StatusArgument::Dnf => Self::Dnf,
+        }
+    }
+}
+
+#[derive(Tabled)]
+#[tabled(rename_all = "PascalCase")]
+pub(super) struct BookRow<'a> {
+    title: &'a str,
+    #[tabled(rename = "Author/s")]
+    authors: String,
+    category: &'a str,
+    notes: &'a str,
+    status: &'a Status,
+}
+
+impl<'a> From<&'a Book> for BookRow<'a> {
+    fn from(book: &'a Book) -> Self {
+        Self {
+            title: &book.title,
+            authors: book.authors.join(", "),
+            category: &book.category,
+            notes: book.notes.as_deref().unwrap_or(""),
+            status: &book.status,
+        }
+    }
 }

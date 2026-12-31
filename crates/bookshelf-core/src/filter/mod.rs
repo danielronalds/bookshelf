@@ -19,9 +19,9 @@ use crate::state::Book;
 /// # Examples
 ///
 /// ```
-/// use bookshelf::filter::{filter_books, StatusFilter};
-/// use bookshelf::parsing::parse;
-/// use bookshelf::state::build_bookshelf;
+/// use bookshelf_core::filter::{filter_books, StatusFilter};
+/// use bookshelf_core::parsing::parse;
+/// use bookshelf_core::state::build_bookshelf;
 ///
 /// let entries = parse(r#"
 /// 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
