@@ -3,6 +3,8 @@
 //! [`parse`] preserves event order and reports the first syntax error. Deciding
 //! whether those events form a valid book history belongs to state logic.
 
+#[cfg(test)]
+mod tests;
 mod types;
 
 pub use types::{Entry, Event, ParseError};
@@ -19,28 +21,6 @@ use chrono::NaiveDate;
 /// # Errors
 ///
 /// Returns the first syntax error, including its 1-based source line number.
-///
-/// # Examples
-///
-/// ```
-/// use bookshelf_core::parsing::{parse, Event};
-///
-/// let ledger_text = r#"
-/// 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
-///
-/// 2026-09-24 Start "Good Omens"
-/// "#;
-/// let entries = parse(ledger_text).unwrap();
-///
-/// assert_eq!(entries[0].event, Event::Add {
-///     title: "Good Omens".into(),
-///     authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
-///     category: "Fiction:Fantasy".into(),
-/// });
-/// assert_eq!(entries[1].event, Event::Start {
-///     title: "Good Omens".into(),
-/// });
-/// ```
 pub fn parse(input: &str) -> Result<Vec<Entry>, ParseError> {
     let mut entries = Vec::new();
     let mut current: Option<Entry> = None;

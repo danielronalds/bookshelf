@@ -1,5 +1,7 @@
 //! Builds the current bookshelf by applying parsed ledger events in file order.
 
+#[cfg(test)]
+mod tests;
 mod types;
 
 pub use types::{Book, Bookshelf, StateError, Status};
@@ -17,41 +19,6 @@ use crate::parsing::{Entry, Event};
 /// # Errors
 ///
 /// Returns the first invalid transition with its 1-based entry index and title.
-///
-/// # Examples
-///
-/// ```
-/// use chrono::NaiveDate;
-/// use bookshelf_core::parsing::{Entry, Event};
-/// use bookshelf_core::state::{build_bookshelf, Status};
-///
-/// let added_on = NaiveDate::from_ymd_opt(2026, 9, 23).unwrap();
-/// let read_on = NaiveDate::from_ymd_opt(2026, 9, 24).unwrap();
-/// let entries = vec![
-///     Entry {
-///         date: added_on,
-///         notes: None,
-///         event: Event::Add {
-///             title: "Good Omens".into(),
-///             authors: vec!["Terry Pratchett".into(), "Neil Gaiman".into()],
-///             category: "Fiction:Fantasy".into(),
-///         },
-///     },
-///     Entry {
-///         date: read_on,
-///         notes: None,
-///         event: Event::Read { title: "good omens".into() },
-///     },
-/// ];
-///
-/// let bookshelf = build_bookshelf(&entries).unwrap();
-///
-/// assert_eq!(bookshelf.books[0].title, "Good Omens");
-/// assert_eq!(bookshelf.books[0].status, Status::Read {
-///     date: read_on,
-///     notes: None,
-/// });
-/// ```
 pub fn build_bookshelf(entries: &[Entry]) -> Result<Bookshelf, StateError> {
     let mut books_by_title: HashMap<String, Book> = HashMap::new();
 

@@ -29,9 +29,12 @@ pub enum Event {
     },
 }
 
+/// A ledger syntax error.
 #[derive(Debug, PartialEq, Eq)]
 pub struct ParseError {
+    /// The physical line number, starting at 1.
     pub line: usize,
+    /// A description of the invalid syntax.
     pub message: String,
 }
 

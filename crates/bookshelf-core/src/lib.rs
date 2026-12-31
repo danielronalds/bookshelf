@@ -1,30 +1,86 @@
-//! A plain-text reading ledger and its current bookshelf state.
+//! Load and query a plain-text reading ledger.
 //!
-//! Parse dated events from ledger text, then apply them in order to build a
-//! [`state::Bookshelf`].
+//! [`Bookshelf::from_ledger`] validates the source and builds the current shelf.
+//! Use [`Bookshelf::books`] to browse it or [`Bookshelf::matching`] to query it.
 //!
 //! # Examples
 //!
 //! ```
-//! use bookshelf_core::parsing::parse;
-//! use bookshelf_core::state::{build_bookshelf, Status};
+//! use bookshelf_core::{BookFilter, Bookshelf, StatusFilter};
 //!
-//! let ledger_text = r#"
+//! let ledger = r#"
 //! 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy
-//!
 //! 2026-09-24 Read "good omens"
 //! "#;
-//! let entries = parse(ledger_text).unwrap();
+//! let shelf = Bookshelf::from_ledger(ledger)?;
+//! let filter = BookFilter::new()
+//!     .statuses([StatusFilter::Read])
+//!     .category("fantasy");
 //!
-//! let bookshelf = build_bookshelf(&entries).unwrap();
-//!
-//! assert_eq!(bookshelf.books[0].title, "Good Omens");
-//! assert_eq!(bookshelf.books[0].status, Status::Read {
-//!     date: chrono::NaiveDate::from_ymd_opt(2026, 9, 24).unwrap(),
-//!     notes: None,
-//! });
+//! let first_match = shelf.matching(&filter).next().unwrap();
+//! assert_eq!(first_match.title, "Good Omens");
+//! # Ok::<(), bookshelf_core::LedgerError>(())
 //! ```
 
-pub mod filter;
-pub mod parsing;
-pub mod state;
+mod filter;
+mod parsing;
+mod state;
+mod types;
+
+pub use filter::{BookFilter, StatusFilter};
+pub use parsing::ParseError;
+pub use state::{Book, Bookshelf, StateError, Status};
+pub use types::LedgerError;
+
+impl Bookshelf {
+    /// Builds an owned snapshot by parsing the ledger and applying its entries in file order.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`LedgerError::Syntax`] for invalid text or [`LedgerError::History`]
+    /// for an invalid transition or a ledger with no entries. Syntax is checked
+    /// for the entire ledger before checking its history.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use bookshelf_core::Bookshelf;
+    ///
+    /// let shelf = Bookshelf::from_ledger(
+    ///     r#"2026-01-01 Add "A Book" by "An Author""#,
+    /// )?;
+    /// assert_eq!(shelf.books()[0].title, "A Book");
+    /// # Ok::<(), bookshelf_core::LedgerError>(())
+    /// ```
+    pub fn from_ledger(text: &str) -> Result<Self, LedgerError> {
+        let entries = parsing::parse(text).map_err(LedgerError::Syntax)?;
+
+        state::build_bookshelf(&entries).map_err(LedgerError::History)
+    }
+
+    /// Lazily yields references to matching books in shelf order.
+    ///
+    /// The iterator borrows the shelf and filter while it is in use. Yielded
+    /// book references borrow the shelf. Use [`Iterator::next`] to stop at the
+    /// first match, or [`Iterator::collect`] to keep the matches.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use bookshelf_core::{BookFilter, Bookshelf, StatusFilter};
+    ///
+    /// let shelf = Bookshelf::from_ledger(
+    ///     r#"2026-01-01 Add "A Book" by "An Author""#,
+    /// )?;
+    /// let unread = BookFilter::new().statuses([StatusFilter::Unread]);
+    /// let first = shelf.matching(&unread).next().unwrap();
+    /// assert_eq!(first.title, "A Book");
+    /// # Ok::<(), bookshelf_core::LedgerError>(())
+    /// ```
+    pub fn matching<'shelf>(
+        &'shelf self,
+        filter: &BookFilter,
+    ) -> impl Iterator<Item = &'shelf Book> {
+        filter::filter_books(self.books(), filter)
+    }
+}
