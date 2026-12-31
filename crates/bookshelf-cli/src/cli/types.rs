@@ -1,11 +1,8 @@
 use std::path::PathBuf;
 
-use bookshelf_core::{
-    filter::StatusFilter,
-    state::{Book, Status},
-};
+use bookshelf_core::{Book, Status, StatusFilter};
 use chrono::NaiveDate;
-use clap::{Parser, Subcommand, ValueEnum};
+use clap::{Args, Parser, Subcommand, ValueEnum};
 use tabled::Tabled;
 
 #[derive(Parser)]
@@ -27,26 +24,29 @@ pub enum Command {
     /// List all categories in the bookshelf
     Categories,
     /// Display all books currently on the shelf.
-    List {
-        /// Filter by one or more comma-separated current statuses.
-        #[arg(short, long, value_delimiter = ',')]
-        status: Vec<StatusArgument>,
-        /// Filter by a case-insensitive category substring.
-        #[arg(short, long)]
-        category: Option<String>,
-        /// Filter by one or more comma-separated authors. Case-Insensitive.
-        #[arg(short, long, value_delimiter = ',')]
-        authors: Vec<String>,
-        /// Filter by book title. Case-Insensitive.
-        #[arg(value_name = "BOOK_TITLE")]
-        book_title: Option<String>,
-        /// Include books whose current status dates from this date onwards (inclusive).
-        #[arg(long)]
-        from: Option<NaiveDate>,
-        /// Include books whose current status dates up to this date (inclusive).
-        #[arg(long)]
-        until: Option<NaiveDate>,
-    },
+    List(ListArgs),
+}
+
+#[derive(Args, Default)]
+pub struct ListArgs {
+    /// Filter by one or more comma-separated current statuses.
+    #[arg(short, long, value_delimiter = ',')]
+    pub status: Vec<StatusArgument>,
+    /// Filter by a case-insensitive category substring.
+    #[arg(short, long)]
+    pub category: Option<String>,
+    /// Filter by one or more comma-separated authors. Case-Insensitive.
+    #[arg(short, long, value_delimiter = ',')]
+    pub authors: Vec<String>,
+    /// Filter by book title. Case-Insensitive.
+    #[arg(value_name = "BOOK_TITLE")]
+    pub book_title: Option<String>,
+    /// Include books whose current status dates from this date onwards (inclusive).
+    #[arg(long)]
+    pub from: Option<NaiveDate>,
+    /// Include books whose current status dates up to this date (inclusive).
+    #[arg(long)]
+    pub until: Option<NaiveDate>,
 }
 
 #[derive(Clone, ValueEnum)]
