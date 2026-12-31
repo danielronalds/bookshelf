@@ -5,24 +5,12 @@ use cli::{Cli, Command, commands};
 
 fn main() {
     let cli = Cli::parse();
-    let result = match cli.command {
-        Some(Command::Check) => commands::check(cli.file),
-        Some(Command::Authors) => commands::authors(cli.file),
-        Some(Command::Categories) => commands::categories(cli.file),
-        Some(Command::List {
-            status,
-            category,
-            authors,
-            book_title,
-            from,
-            until,
-        }) => {
-            let statuses = status.into_iter().map(Into::into).collect::<Vec<_>>();
-            commands::list(
-                cli.file, &statuses, category, authors, book_title, from, until,
-            )
-        }
-        None => commands::list(cli.file, &[], None, vec![], None, None, None),
+    let command = cli.command.unwrap_or(Command::List(Default::default()));
+    let result = match command {
+        Command::Check => commands::check(cli.file),
+        Command::Authors => commands::authors(cli.file),
+        Command::Categories => commands::categories(cli.file),
+        Command::List(args) => commands::list(cli.file, args),
     };
 
     if let Err(error) = result {

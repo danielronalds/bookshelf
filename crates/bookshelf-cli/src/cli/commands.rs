@@ -1,30 +1,23 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
-use bookshelf_core::{
-    filter::{StatusFilter, filter_books},
-    parsing, state,
-};
-use chrono::NaiveDate;
+use bookshelf_core::{BookFilter, Bookshelf};
 use tabled::{
     Table,
     settings::{Style, Width, location::ByColumnName},
 };
 
-use super::types::BookRow;
+use super::types::{BookRow, ListArgs};
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
-    let _ = build_bookshelf(file)?;
+    load_bookshelf(file)?;
 
     Ok(())
 }
 
 pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
-    let bookshelf = build_bookshelf(file)?;
+    let bookshelf = load_bookshelf(file)?;
 
-    let mut authors: Vec<&String> = bookshelf.authors.iter().collect();
-    authors.sort();
-
-    for author in authors {
+    for author in bookshelf.authors() {
         println!("{author}");
     }
 
@@ -32,39 +25,36 @@ pub fn authors(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn categories(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
-    let bookshelf = build_bookshelf(file)?;
+    let bookshelf = load_bookshelf(file)?;
 
-    let mut categories: Vec<&String> = bookshelf.categories.iter().collect();
-    categories.sort();
-
-    for category in categories {
+    for category in bookshelf.categories() {
         println!("{category}");
     }
 
     Ok(())
 }
 
-pub fn list(
-    file: Option<PathBuf>,
-    statuses: &[StatusFilter],
-    category: Option<String>,
-    authors: Vec<String>,
-    book_title: Option<String>,
-    from: Option<NaiveDate>,
-    until: Option<NaiveDate>,
-) -> Result<(), Box<dyn Error>> {
-    let bookshelf = build_bookshelf(file)?;
-    let num_of_books = bookshelf.books.len();
+pub fn list(file: Option<PathBuf>, args: ListArgs) -> Result<(), Box<dyn Error>> {
+    let bookshelf = load_bookshelf(file)?;
 
-    let filtered_books = filter_books(
-        &bookshelf.books,
-        statuses,
-        category,
-        authors,
-        book_title,
-        from,
-        until,
-    );
+    let mut filter = BookFilter::new()
+        .statuses(args.status.into_iter().map(Into::into))
+        .authors(args.authors);
+    if let Some(category) = args.category {
+        filter = filter.category(category);
+    }
+    if let Some(title) = args.book_title {
+        filter = filter.title(title);
+    }
+    if let Some(from) = args.from {
+        filter = filter.status_from(from);
+    }
+    if let Some(until) = args.until {
+        filter = filter.status_until(until);
+    }
+
+    let num_of_books = bookshelf.books().len();
+    let filtered_books: Vec<_> = bookshelf.matching(&filter).collect();
     let num_of_filtered_books = filtered_books.len();
 
     let mut table = Table::new(filtered_books.into_iter().map(BookRow::from));
@@ -77,7 +67,7 @@ pub fn list(
         )
         .modify(ByColumnName::new("Notes"), Width::wrap(40).keep_words(true));
 
-    println!("Bookshelf {}", bookshelf.last_updated);
+    println!("Bookshelf {}", bookshelf.last_updated());
 
     println!("{table}");
 
@@ -86,8 +76,8 @@ pub fn list(
     Ok(())
 }
 
-/// Helper function to streamline building the state of the program
-fn build_bookshelf(file: Option<PathBuf>) -> Result<state::Bookshelf, Box<dyn Error>> {
+/// Reads the ledger and includes its path in file errors.
+fn load_bookshelf(file: Option<PathBuf>) -> Result<Bookshelf, Box<dyn Error>> {
     let file = file.ok_or_else(|| {
         io::Error::new(
             io::ErrorKind::InvalidInput,
@@ -96,9 +86,6 @@ fn build_bookshelf(file: Option<PathBuf>) -> Result<state::Bookshelf, Box<dyn Er
     })?;
     let text = fs::read_to_string(&file)
         .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", file.display())))?;
-    let entries = parsing::parse(&text)?;
 
-    let bookshelf = state::build_bookshelf(&entries)?;
-
-    Ok(bookshelf)
+    Bookshelf::from_ledger(&text).map_err(Into::into)
 }
