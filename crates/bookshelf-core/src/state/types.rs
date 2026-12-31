@@ -1,6 +1,5 @@
 use chrono::NaiveDate;
 use std::{collections::HashSet, fmt, fmt::Display};
-use tabled::Tabled;
 
 /// The current books, sorted by title when built from a ledger.
 #[derive(Debug, PartialEq, Eq)]
@@ -12,27 +11,15 @@ pub struct Bookshelf {
 }
 
 /// A book's details from its Add event and its current and previous statuses.
-#[derive(Debug, PartialEq, Eq, Tabled)]
-#[tabled(rename_all = "PascalCase")]
+#[derive(Debug, PartialEq, Eq)]
 pub struct Book {
     pub title: String,
-    #[tabled(display = "format_authors", rename = "Author/s")]
     pub authors: Vec<String>,
     pub category: String,
-    #[tabled(display = "format_notes")]
     pub notes: Option<String>,
     pub status: Status,
     /// Prior statuses in ledger order, excluding the current status.
-    #[tabled(skip)]
     pub status_history: Vec<Status>,
-}
-
-fn format_authors(authors: &[String]) -> String {
-    authors.join(", ")
-}
-
-fn format_notes(notes: &Option<String>) -> &str {
-    notes.as_deref().unwrap_or("")
 }
 
 /// The event that established a book's current or former reading status.

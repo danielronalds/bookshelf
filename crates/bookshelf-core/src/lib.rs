@@ -6,8 +6,8 @@
 //! # Examples
 //!
 //! ```
-//! use bookshelf::parsing::parse;
-//! use bookshelf::state::{build_bookshelf, Status};
+//! use bookshelf_core::parsing::parse;
+//! use bookshelf_core::state::{build_bookshelf, Status};
 //!
 //! let ledger_text = r#"
 //! 2026-09-23 Add "Good Omens" by "Terry Pratchett", "Neil Gaiman" to Fiction:Fantasy

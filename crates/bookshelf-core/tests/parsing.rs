@@ -1,4 +1,4 @@
-use bookshelf::parsing::{Entry, Event, parse};
+use bookshelf_core::parsing::{Entry, Event, parse};
 use chrono::NaiveDate;
 
 #[test]

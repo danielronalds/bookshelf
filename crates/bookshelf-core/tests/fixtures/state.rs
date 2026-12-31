@@ -1,4 +1,4 @@
-use bookshelf::parsing::{Entry, Event};
+use bookshelf_core::parsing::{Entry, Event};
 use chrono::NaiveDate;
 
 pub fn added_books() -> Vec<Entry> {

@@ -1,6 +1,6 @@
 use std::{error::Error, fs, io, path::PathBuf};
 
-use bookshelf::{
+use bookshelf_core::{
     filter::{StatusFilter, filter_books},
     parsing, state,
 };
@@ -9,6 +9,8 @@ use tabled::{
     Table,
     settings::{Style, Width, location::ByColumnName},
 };
+
+use super::types::BookRow;
 
 pub fn check(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
     let _ = build_bookshelf(file)?;
@@ -65,7 +67,7 @@ pub fn list(
     );
     let num_of_filtered_books = filtered_books.len();
 
-    let mut table = Table::new(filtered_books);
+    let mut table = Table::new(filtered_books.into_iter().map(BookRow::from));
     table
         .with(Style::modern())
         .modify(ByColumnName::new("Title"), Width::wrap(30).keep_words(true))
