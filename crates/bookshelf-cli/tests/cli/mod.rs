@@ -1,5 +1,6 @@
 mod check;
 mod collections;
+mod help;
 mod list;
 
 use std::process::{Command, Output};
