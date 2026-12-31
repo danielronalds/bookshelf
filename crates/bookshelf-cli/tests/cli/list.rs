@@ -1,18 +1,6 @@
 use super::bookshelf;
 
 #[test]
-fn lists_all_books_when_no_command_is_given() {
-    let file = "tests/fixtures/cli/list.bookshelf";
-
-    let default_output = bookshelf(&["--file", file], None);
-    let list_output = bookshelf(&["--file", file, "list"], None);
-
-    assert!(default_output.status.success());
-    assert!(list_output.status.success());
-    assert_eq!(default_output.stdout, list_output.stdout);
-}
-
-#[test]
 fn list_displays_current_books_sorted_by_title_without_history() {
     let output = bookshelf(
         &["--file", "tests/fixtures/cli/list.bookshelf", "list"],

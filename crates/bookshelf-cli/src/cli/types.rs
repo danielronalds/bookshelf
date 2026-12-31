@@ -27,7 +27,7 @@ pub enum Command {
     List(ListArgs),
 }
 
-#[derive(Args, Default)]
+#[derive(Args)]
 pub struct ListArgs {
     /// Filter by one or more comma-separated current statuses.
     #[arg(short, long, value_delimiter = ',')]
