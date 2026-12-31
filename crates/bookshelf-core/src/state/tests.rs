@@ -1,9 +1,9 @@
-#[path = "fixtures/state.rs"]
+#[path = "../../tests/fixtures/state.rs"]
 mod fixtures;
 
 use std::collections::HashSet;
 
-use bookshelf_core::state::{Book, StateError, Status, build_bookshelf};
+use super::{Book, StateError, Status, build_bookshelf};
 use chrono::NaiveDate;
 
 #[test]
