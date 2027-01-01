@@ -6,7 +6,7 @@ use clap::{Args, Parser, Subcommand, ValueEnum};
 use tabled::Tabled;
 
 #[derive(Parser)]
-#[command(about = "A plain-text reading ledger")]
+#[command(name = env!("CARGO_BIN_NAME"), about = "A plain-text reading ledger")]
 pub struct Cli {
     /// Path to the bookshelf ledger (overrides BOOKSHELF_FILE).
     #[arg(short, long, env = "BOOKSHELF_FILE", global = true)]
