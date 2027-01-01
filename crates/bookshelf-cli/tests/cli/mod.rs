@@ -11,6 +11,7 @@ fn defaults_to_top_level_help() {
         (&[], None),
         (&["--file", invalid_ledger], None),
         (&[], Some(invalid_ledger)),
+        (&[], Some("")),
     ];
 
     for (args, file_from_environment) in cases {

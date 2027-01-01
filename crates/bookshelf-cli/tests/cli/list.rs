@@ -303,6 +303,7 @@ fn list_accepts_file_from_environment() {
 fn list_reports_missing_file_and_invalid_ledger() {
     let cases: &[(&[&str], Option<&str>, &str)] = &[
         (&["list"], None, "BOOKSHELF_FILE"),
+        (&["list"], Some(""), "a file is required"),
         (
             &[
                 "list",

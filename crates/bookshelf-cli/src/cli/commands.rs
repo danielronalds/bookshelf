@@ -1,4 +1,4 @@
-use std::{error::Error, fs, io, path::PathBuf};
+use std::{env, error::Error, fs, io, path::PathBuf};
 
 use bookshelf_core::{BookFilter, Bookshelf};
 use tabled::{
@@ -78,12 +78,19 @@ pub fn list(file: Option<PathBuf>, args: ListArgs) -> Result<(), Box<dyn Error>>
 
 /// Reads the ledger and includes its path in file errors.
 fn load_bookshelf(file: Option<PathBuf>) -> Result<Bookshelf, Box<dyn Error>> {
-    let file = file.ok_or_else(|| {
-        io::Error::new(
-            io::ErrorKind::InvalidInput,
-            "a file is required: pass --file or set BOOKSHELF_FILE",
-        )
-    })?;
+    // Clap's env binding rejects an empty BOOKSHELF_FILE before default help can run.
+    let file = file
+        .or_else(|| {
+            env::var_os("BOOKSHELF_FILE")
+                .filter(|path| !path.is_empty())
+                .map(PathBuf::from)
+        })
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "a file is required: pass --file or set BOOKSHELF_FILE",
+            )
+        })?;
     let text = fs::read_to_string(&file)
         .map_err(|error| io::Error::new(error.kind(), format!("{}: {error}", file.display())))?;
 
