@@ -9,7 +9,7 @@ use tabled::Tabled;
 #[command(bin_name = env!("CARGO_BIN_NAME"), about = "A plain-text reading ledger")]
 pub struct Cli {
     /// Path to the bookshelf ledger (overrides BOOKSHELF_FILE).
-    #[arg(short, long, env = "BOOKSHELF_FILE", global = true)]
+    #[arg(short, long, global = true)]
     pub file: Option<PathBuf>,
     #[command(subcommand)]
     pub command: Option<Command>,
