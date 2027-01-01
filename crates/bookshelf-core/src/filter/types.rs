@@ -2,14 +2,14 @@ use chrono::NaiveDate;
 
 use crate::state::Status;
 
-/// Reusable criteria for querying the current shelf.
+/// Validated criteria for querying the current shelf.
 ///
-/// A new filter matches every book. Criteria for different fields must all
-/// match. Within the author and status fields, any supplied value can match.
-/// Text criteria use case-insensitive substrings. Date bounds are inclusive
-/// and refer to the book's current status.
-#[derive(Clone, Debug, Default, Eq, PartialEq)]
-pub struct BookFilter {
+/// Start with [`ShelfQuery::builder`] and finish with [`ShelfQueryBuilder::build`].
+/// Criteria for different fields must all match. Within the author and status
+/// fields, any supplied value can match. Text criteria use case-insensitive
+/// substrings. Date bounds are inclusive and refer to the book's current status.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ShelfQuery {
     pub(super) statuses: Vec<StatusFilter>,
     pub(super) authors: Vec<String>,
     pub(super) category: Option<String>,
@@ -18,26 +18,39 @@ pub struct BookFilter {
     pub(super) status_until: Option<NaiveDate>,
 }
 
-impl BookFilter {
-    /// Creates a filter with no restrictions.
+impl ShelfQuery {
+    /// Creates a query builder with no restrictions.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     ///
-    /// assert_eq!(BookFilter::new(), BookFilter::default());
+    /// let query = ShelfQuery::builder().build().unwrap();
     /// ```
-    pub fn new() -> Self {
-        Self::default()
+    pub fn builder() -> ShelfQueryBuilder {
+        ShelfQueryBuilder::default()
     }
+}
 
+/// Configures criteria before building a [`ShelfQuery`]. Start with [`ShelfQuery::builder`].
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct ShelfQueryBuilder {
+    statuses: Vec<StatusFilter>,
+    authors: Vec<String>,
+    category: Option<String>,
+    title: Option<String>,
+    status_from: Option<NaiveDate>,
+    status_until: Option<NaiveDate>,
+}
+
+impl ShelfQueryBuilder {
     /// Sets the allowed current statuses, replacing the previous selection.
     ///
     /// An empty selection allows every status.
     ///
     /// ```
-    /// use bookshelf_core::{BookFilter, StatusFilter};
+    /// use bookshelf_core::{ShelfQuery, StatusFilter};
     ///
-    /// let filter = BookFilter::new()
+    /// let builder = ShelfQuery::builder()
     ///     .statuses([StatusFilter::Read, StatusFilter::Started]);
     /// ```
     pub fn statuses(mut self, statuses: impl IntoIterator<Item = StatusFilter>) -> Self {
@@ -51,9 +64,9 @@ impl BookFilter {
     /// allows every author.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     ///
-    /// let filter = BookFilter::new().authors(["Pratchett", "Gaiman"]);
+    /// let builder = ShelfQuery::builder().authors(["Pratchett", "Gaiman"]);
     /// ```
     pub fn authors(mut self, authors: impl IntoIterator<Item = impl AsRef<str>>) -> Self {
         self.authors = authors
@@ -66,9 +79,9 @@ impl BookFilter {
     /// Sets the category substring, replacing the previous category criterion.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     ///
-    /// let filter = BookFilter::new().category("fantasy");
+    /// let builder = ShelfQuery::builder().category("fantasy");
     /// ```
     pub fn category(mut self, category: impl AsRef<str>) -> Self {
         self.category = Some(category.as_ref().to_lowercase());
@@ -78,9 +91,9 @@ impl BookFilter {
     /// Sets the title substring, replacing the previous title criterion.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     ///
-    /// let filter = BookFilter::new().title("good omens");
+    /// let builder = ShelfQuery::builder().title("good omens");
     /// ```
     pub fn title(mut self, title: impl AsRef<str>) -> Self {
         self.title = Some(title.as_ref().to_lowercase());
@@ -90,11 +103,11 @@ impl BookFilter {
     /// Sets the earliest allowed date for the current status, inclusive.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     /// use chrono::NaiveDate;
     ///
     /// let january = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap();
-    /// let filter = BookFilter::new().status_from(january);
+    /// let builder = ShelfQuery::builder().status_from(january);
     /// ```
     pub fn status_from(mut self, date: NaiveDate) -> Self {
         self.status_from = Some(date);
@@ -104,15 +117,47 @@ impl BookFilter {
     /// Sets the latest allowed date for the current status, inclusive.
     ///
     /// ```
-    /// use bookshelf_core::BookFilter;
+    /// use bookshelf_core::ShelfQuery;
     /// use chrono::NaiveDate;
     ///
     /// let january_end = NaiveDate::from_ymd_opt(2026, 1, 31).unwrap();
-    /// let filter = BookFilter::new().status_until(january_end);
+    /// let builder = ShelfQuery::builder().status_until(january_end);
     /// ```
     pub fn status_until(mut self, date: NaiveDate) -> Self {
         self.status_until = Some(date);
         self
+    }
+
+    /// Validates the criteria and builds a reusable query.
+    ///
+    /// # Errors
+    /// Returns an error if the start date is later than the end date. Either
+    /// bound may be omitted, and equal dates select one inclusive day.
+    ///
+    /// ```
+    /// use bookshelf_core::ShelfQuery;
+    /// use chrono::NaiveDate;
+    ///
+    /// let date = NaiveDate::from_ymd_opt(2026, 1, 1).unwrap();
+    /// let query = ShelfQuery::builder().status_from(date).build().unwrap();
+    /// ```
+    pub fn build(self) -> Result<ShelfQuery, String> {
+        if let (Some(from), Some(until)) = (self.status_from, self.status_until)
+            && from > until
+        {
+            return Err(format!(
+                "invalid date range: start date ({from}) is later than end date ({until})"
+            ));
+        }
+
+        Ok(ShelfQuery {
+            statuses: self.statuses,
+            authors: self.authors,
+            category: self.category,
+            title: self.title,
+            status_from: self.status_from,
+            status_until: self.status_until,
+        })
     }
 }
 

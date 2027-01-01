@@ -1,6 +1,6 @@
 use std::{env, error::Error, fs, io, path::PathBuf};
 
-use bookshelf_core::{BookFilter, Bookshelf};
+use bookshelf_core::{Bookshelf, ShelfQuery};
 use tabled::{
     Table,
     settings::{Style, Width, location::ByColumnName},
@@ -35,26 +35,26 @@ pub fn categories(file: Option<PathBuf>) -> Result<(), Box<dyn Error>> {
 }
 
 pub fn list(file: Option<PathBuf>, args: ListArgs) -> Result<(), Box<dyn Error>> {
-    let bookshelf = load_bookshelf(file)?;
-
-    let mut filter = BookFilter::new()
+    let mut query_builder = ShelfQuery::builder()
         .statuses(args.status.into_iter().map(Into::into))
         .authors(args.authors);
     if let Some(category) = args.category {
-        filter = filter.category(category);
+        query_builder = query_builder.category(category);
     }
     if let Some(title) = args.book_title {
-        filter = filter.title(title);
+        query_builder = query_builder.title(title);
     }
     if let Some(from) = args.from {
-        filter = filter.status_from(from);
+        query_builder = query_builder.status_from(from);
     }
     if let Some(until) = args.until {
-        filter = filter.status_until(until);
+        query_builder = query_builder.status_until(until);
     }
+    let query = query_builder.build()?;
 
+    let bookshelf = load_bookshelf(file)?;
     let num_of_books = bookshelf.books().len();
-    let filtered_books: Vec<_> = bookshelf.matching(&filter).collect();
+    let filtered_books: Vec<_> = bookshelf.matching(&query).collect();
     let num_of_filtered_books = filtered_books.len();
 
     let mut table = Table::new(filtered_books.into_iter().map(BookRow::from));

@@ -288,6 +288,24 @@ fn list_combines_from_and_until_as_an_inclusive_range() {
 }
 
 #[test]
+fn list_rejects_a_reversed_date_range() {
+    let args = [
+        "--file",
+        "tests/fixtures/cli/list.bookshelf",
+        "list",
+        "--from=2026-12-31",
+        "--until=2026-01-01",
+    ];
+
+    let output = bookshelf(&args, None);
+
+    assert!(!output.status.success());
+    assert!(output.stdout.is_empty());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("start date (2026-12-31) is later than end date (2026-01-01)"));
+}
+
+#[test]
 fn list_accepts_file_from_environment() {
     let output = bookshelf(&["list"], Some("tests/fixtures/cli/list.bookshelf"));
 

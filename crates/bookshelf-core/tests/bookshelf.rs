@@ -1,6 +1,6 @@
 use std::error::Error;
 
-use bookshelf_core::{BookFilter, Bookshelf, LedgerError, Status, StatusFilter};
+use bookshelf_core::{Bookshelf, LedgerError, ShelfQuery, Status, StatusFilter};
 use chrono::NaiveDate;
 
 const LEDGER: &str = r#"2026-01-06 Add "Zebra" by "Other Author" to Fiction:Fantasy
@@ -49,14 +49,16 @@ fn loads_the_current_shelf_and_its_metadata() {
 #[test]
 fn combines_criteria_and_yields_borrowed_books_in_shelf_order() {
     let shelf = Bookshelf::from_ledger(LEDGER).unwrap();
-    let filter = BookFilter::new()
+    let query = ShelfQuery::builder()
         .statuses([StatusFilter::Read, StatusFilter::Started])
         .authors(["ADA", "BERT"])
         .category("FANTASY")
         .status_from(date(2))
-        .status_until(date(3));
+        .status_until(date(3))
+        .build()
+        .unwrap();
 
-    let mut matches = shelf.matching(&filter);
+    let mut matches = shelf.matching(&query);
 
     assert!(std::ptr::eq(matches.next().unwrap(), &shelf.books()[0]));
     assert!(std::ptr::eq(matches.next().unwrap(), &shelf.books()[1]));
@@ -68,8 +70,8 @@ fn matches_unicode_title_substrings_and_yields_references_tied_to_the_shelf() {
     let shelf = Bookshelf::from_ledger(LEDGER).unwrap();
 
     let matches: Vec<_> = {
-        let filter = BookFilter::new().title("afé");
-        shelf.matching(&filter).collect()
+        let query = ShelfQuery::builder().title("afé").build().unwrap();
+        shelf.matching(&query).collect()
     };
 
     assert_eq!(matches, [&shelf.books()[1]]);
@@ -82,18 +84,30 @@ fn filters_by_current_status_and_allows_replacing_or_clearing_criteria() {
 2026-01-03 Start "Book"
 "#;
     let shelf = Bookshelf::from_ledger(text).unwrap();
-    let old_status = BookFilter::new().status_until(date(2));
-    let replaced = BookFilter::new()
+    let unrestricted = ShelfQuery::builder().build().unwrap();
+    let old_status = ShelfQuery::builder().status_until(date(2)).build().unwrap();
+    let replaced = ShelfQuery::builder()
         .statuses([StatusFilter::Read])
         .statuses([StatusFilter::Started])
         .authors(["Unknown"])
-        .authors(std::iter::empty::<&str>());
-    let reversed = BookFilter::new().status_from(date(3)).status_until(date(2));
+        .authors(std::iter::empty::<&str>())
+        .build()
+        .unwrap();
 
     assert_eq!(shelf.matching(&old_status).count(), 0);
     assert_eq!(shelf.matching(&replaced).count(), 1);
-    assert_eq!(shelf.matching(&reversed).count(), 0);
-    assert_eq!(shelf.matching(&BookFilter::default()).count(), 1);
+    assert_eq!(shelf.matching(&unrestricted).count(), 1);
+}
+
+#[test]
+fn rejects_a_reversed_status_date_range_when_building_a_query() {
+    let builder = ShelfQuery::builder()
+        .status_from(date(3))
+        .status_until(date(2));
+
+    let result = builder.build();
+
+    assert!(result.is_err());
 }
 
 #[test]
